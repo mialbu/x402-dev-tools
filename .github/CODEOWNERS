@@ -1,4 +1,15 @@
-# Draft: these owners are placeholders until the org teams exist.
-# Target: CRITERIA.md -> the x402 core maintainers; everything else -> the dev-tools team.
-*              @mialbu
-/CRITERIA.md   @mialbu
+# The last matching pattern wins.
+#
+# Draft: @mialbu stands in for both teams until they exist in the organisation.
+# Target owners are named in the comments; see docs/SETUP.md.
+
+# Listings: the dev-tools team.
+*                 @mialbu
+
+# The rules and everything that enforces them: the core maintainers.
+/CRITERIA.md      @mialbu
+/README.md        @mialbu
+/.github/         @mialbu
+/scripts/         @mialbu
+/templates/       @mialbu
+/docs/            @mialbu

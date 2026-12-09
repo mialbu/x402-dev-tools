@@ -11,11 +11,16 @@ What an organisation admin needs to create before this repository can go live.
 - Protect `main`: require a pull request and one approving review, and require review from code owners.
 - Create the labels `listing-request`, `meets-criteria`, `needs-changes` and `listing-check-failed`.
 
-## 2. Team
+## 2. Teams and code owners
 
-Create the team `dev-tools` with write access to this repository only. Its members merge requests that pass the checks and handle objections.
+| Team | Access | Owns |
+|---|---|---|
+| `dev-tools` | Write on this repository only | `tools/`: merges requests that pass the checks, handles objections |
+| `core` (existing) | Write on this repository | The rules and what enforces them: `CRITERIA.md`, `README.md`, `.github/` (workflows, request forms, this ownership file), `scripts/`, `templates/`, `docs/` |
 
-Then update `.github/CODEOWNERS`: `CRITERIA.md` to the core maintainers, everything else to `dev-tools`.
+Replace the placeholder owner in `.github/CODEOWNERS` with these two teams. A team can only be a code owner if it is visible and has write access to the repository.
+
+With "require review from code owners" switched on in step 1, a change to the criteria, the workflows, the request forms or the scripts needs an approval from a core maintainer, while a new listing needs one from the `dev-tools` team.
 
 ## 3. GitHub App for the docs sync
 
