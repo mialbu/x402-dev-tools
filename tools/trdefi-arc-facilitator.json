@@ -1,0 +1,9 @@
+{
+  "id": "trdefi-arc-facilitator",
+  "name": "TRDEFI Arc Facilitator",
+  "table": "facilitators",
+  "url": "https://trdefi-arc-facilitator.netlify.app",
+  "description": "Free, public x402 facilitator for Arc (eip155:5042), settling exact USDC via EIP-3009. Source: https://github.com/TRDEFI/arc-x402-facilitator",
+  "request": "https://github.com/x402-foundation/x402/pull/3625",
+  "migrated": true
+}

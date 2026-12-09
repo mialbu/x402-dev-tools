@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Listing criteria
+    url: https://github.com/mialbu/x402-dev-tools/blob/main/CRITERIA.md
+    about: Read what qualifies a tool before requesting a listing.
+  - name: Hosted services and APIs
+    url: https://docs.x402.org/extensions/bazaar
+    about: A service that is paid for over x402 is not a developer tool. Publish it through the Bazaar instead.

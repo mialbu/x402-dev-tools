@@ -1,0 +1,9 @@
+{
+  "id": "t54-xrpl-facilitator",
+  "name": "T54 XRPL Facilitator",
+  "table": "facilitators",
+  "url": "https://xrpl-x402.t54.ai",
+  "description": "Production-grade x402 facilitator for the XRP Ledger, covering mainnet and testnet with XRP and RLUSD support",
+  "request": "https://github.com/x402-foundation/x402/pull/2856",
+  "migrated": true
+}

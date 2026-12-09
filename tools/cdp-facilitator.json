@@ -1,0 +1,9 @@
+{
+  "id": "cdp-facilitator",
+  "name": "CDP Facilitator",
+  "table": "facilitators",
+  "url": "https://docs.cdp.coinbase.com/x402/docs/quickstart-sellers",
+  "description": "Coinbase-hosted facilitator with KYT/OFAC checks on every transaction",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

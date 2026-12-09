@@ -1,0 +1,23 @@
+{
+  "id": "peac-protocol",
+  "name": "PEAC Protocol",
+  "table": "interoperable-extensions",
+  "url": "https://x402.peacprotocol.org",
+  "description": "Verifiable receipts for x402 payments",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/peacprotocol/peac"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/@peac/adapter-x402"
+    }
+  ],
+  "repository": "https://github.com/peacprotocol/peac",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

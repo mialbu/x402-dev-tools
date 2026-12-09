@@ -1,0 +1,49 @@
+name: Listing request
+
+# Runs when a request form is submitted or edited. The issue text is untrusted:
+# it reaches the scripts only through files and environment variables.
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: request-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'listing-request') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_URL: ${{ github.event.issue.html_url }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+      REQUESTER: ${{ github.event.issue.user.login }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Read the request
+        run: |
+          printf '%s' "$ISSUE_BODY" > "$RUNNER_TEMP/body.md"
+          python3 scripts/parse_issue.py "$RUNNER_TEMP/body.md" "$ISSUE_URL" "$REQUESTER" > "$RUNNER_TEMP/entry.json"
+
+      - name: Check the request against the criteria
+        id: check
+        run: |
+          if python3 scripts/check.py --live "$RUNNER_TEMP/entry.json" > "$RUNNER_TEMP/result.txt"; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Report the result
+        env:
+          PASSED: ${{ steps.check.outputs.passed }}
+        run: python3 scripts/report_request.py "$RUNNER_TEMP/entry.json" "$RUNNER_TEMP/result.txt"

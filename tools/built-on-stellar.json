@@ -1,0 +1,9 @@
+{
+  "id": "built-on-stellar",
+  "name": "Built on Stellar",
+  "table": "facilitators",
+  "url": "https://developers.stellar.org/docs/build/apps/x402/built-on-stellar",
+  "description": "Free, public x402 facilitator for Stellar",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

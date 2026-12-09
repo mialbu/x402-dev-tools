@@ -1,0 +1,9 @@
+{
+  "id": "fireblocks-facilitator",
+  "name": "Fireblocks Facilitator",
+  "table": "facilitators",
+  "url": "https://developers.fireblocks.com/docs/x402-facilitator-overview",
+  "description": "Open-source and hosted facilitator with Fireblocks vault settlement; private keys never leave Fireblocks",
+  "request": "https://github.com/x402-foundation/x402/pull/3194",
+  "migrated": true
+}

@@ -1,0 +1,23 @@
+{
+  "id": "omatrust",
+  "name": "OMATrust",
+  "table": "utilities",
+  "url": "https://www.omatrust.org/x402",
+  "description": "Key authorizations for Signed Offers and Receipts",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/oma3dao/omatrust-sdk"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/@oma3/omatrust"
+    }
+  ],
+  "repository": "https://github.com/oma3dao/omatrust-sdk",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

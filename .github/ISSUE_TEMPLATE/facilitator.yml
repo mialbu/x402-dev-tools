@@ -1,0 +1,63 @@
+name: List a facilitator
+description: Request a listing for a production facilitator
+title: "List facilitator: "
+labels: ["listing-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A workflow checks this request against the [listing criteria](https://github.com/mialbu/x402-dev-tools/blob/main/CRITERIA.md) and comments with the result. Edit the issue to run the check again.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Website or documentation
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      description: One sentence saying what the facilitator supports, including whether it needs an API key. No prices or marketing claims.
+    validations:
+      required: true
+  - type: input
+    id: supported-url
+    attributes:
+      label: URL of /supported
+      description: Must answer without credentials.
+      placeholder: https://facilitator.example.com/supported
+    validations:
+      required: true
+  - type: input
+    id: api-docs
+    attributes:
+      label: API documentation for /verify and /settle
+    validations:
+      required: true
+  - type: input
+    id: mainnet-networks
+    attributes:
+      label: Mainnet networks
+      description: Comma-separated CAIP-2 identifiers that `/supported` lists for protocol v2, for example `eip155:8453`.
+    validations:
+      required: true
+  - type: textarea
+    id: qualification
+    attributes:
+      label: Volume or network evidence
+      description: Either evidence of settled payment volume, or a link to the network's official documentation that names this facilitator.
+    validations:
+      required: true
+  - type: input
+    id: relation
+    attributes:
+      label: Your relation to the project
+      placeholder: Maintainer, employee, user, none
+    validations:
+      required: true

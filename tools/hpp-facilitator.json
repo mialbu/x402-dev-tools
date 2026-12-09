@@ -1,0 +1,9 @@
+{
+  "id": "hpp-facilitator",
+  "name": "HPP Facilitator",
+  "table": "facilitators",
+  "url": "https://docs.hpp.io/x402/facilitator",
+  "description": "Gasless, public x402 facilitator for HPP Mainnet and Sepolia",
+  "request": "https://github.com/x402-foundation/x402/pull/2743",
+  "migrated": true
+}

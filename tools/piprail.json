@@ -1,0 +1,19 @@
+{
+  "id": "piprail",
+  "name": "PipRail",
+  "table": "sdks",
+  "url": "https://piprail.com",
+  "description": "Multi-chain x402 SDK + MCP server; backendless self-custody (verify against your own RPC)",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/piprail/piprail"
+    }
+  ],
+  "repository": "https://github.com/piprail/piprail",
+  "request": "https://github.com/x402-foundation/x402/pull/2672",
+  "migrated": true
+}

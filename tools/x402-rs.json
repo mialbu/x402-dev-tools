@@ -1,0 +1,19 @@
+{
+  "id": "x402-rs",
+  "name": "x402-rs",
+  "table": "sdks",
+  "url": "https://github.com/x402-rs/x402-rs/blob/main/README.md",
+  "description": "Rust toolkit for x402",
+  "languages": [
+    "Rust"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/x402-rs/x402-rs"
+    }
+  ],
+  "repository": "https://github.com/x402-rs/x402-rs",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

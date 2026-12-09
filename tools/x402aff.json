@@ -1,0 +1,28 @@
+{
+  "id": "x402aff",
+  "name": "x402aff",
+  "table": "interoperable-extensions",
+  "url": "https://github.com/MiroShark/x402aff",
+  "description": "Affiliate builder-code revenue splits",
+  "languages": [
+    "Python",
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/MiroShark/x402aff"
+    },
+    {
+      "label": "PyPI",
+      "url": "https://pypi.org/project/x402aff/"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/x402aff"
+    }
+  ],
+  "repository": "https://github.com/MiroShark/x402aff",
+  "request": "https://github.com/x402-foundation/x402/pull/3395",
+  "migrated": true
+}

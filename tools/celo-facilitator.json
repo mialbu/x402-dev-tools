@@ -1,0 +1,9 @@
+{
+  "id": "celo-facilitator",
+  "name": "Celo Facilitator",
+  "table": "facilitators",
+  "url": "https://x402.celo.org",
+  "description": "Gasless x402 facilitator for Celo Mainnet (API: `https://api.x402.celo.org`) and Celo Sepolia (API: `https://api.x402.sepolia.celo.org`). Mainnet accepts USDC, USD₮ and USA₮ via EIP-3009 and wARS, wBRL, wMXN, wCOP, wPEN, wCLP and cNGN via Permit2 (gas-sponsored approval for every Permit2 asset except cNGN, which needs a one-time approval from the payer). Sepolia accepts USDC.",
+  "request": "https://github.com/x402-foundation/x402/pull/3025",
+  "migrated": true
+}

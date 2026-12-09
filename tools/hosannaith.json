@@ -1,0 +1,23 @@
+{
+  "id": "hosannaith",
+  "name": "Hosannaith",
+  "table": "utilities",
+  "url": "https://hosannaith.com",
+  "description": "Reliability oracle for x402 endpoints — verified uptime, correct-402, and latency scores on Algorand",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/cameron4316/x402-oracle-server"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/hosannaith-client"
+    }
+  ],
+  "repository": "https://github.com/cameron4316/x402-oracle-server",
+  "request": "https://github.com/x402-foundation/x402/pull/3786",
+  "migrated": true
+}

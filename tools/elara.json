@@ -1,0 +1,23 @@
+{
+  "id": "elara",
+  "name": "Elara",
+  "table": "utilities",
+  "url": "https://navigatorbuilds.github.io/elara-mesh/",
+  "description": "Post-quantum (ML-DSA-65) record verification; attestation bound to the x402 payment id",
+  "languages": [
+    "Rust"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/navigatorbuilds/elara-mesh"
+    },
+    {
+      "label": "crates.io",
+      "url": "https://crates.io/crates/elara-verify"
+    }
+  ],
+  "repository": "https://github.com/navigatorbuilds/elara-mesh",
+  "request": "https://github.com/x402-foundation/x402/pull/3469",
+  "migrated": true
+}

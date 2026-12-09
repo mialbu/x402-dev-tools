@@ -1,0 +1,23 @@
+{
+  "id": "zauth",
+  "name": "zauth",
+  "table": "utilities",
+  "url": "https://zauthx402.com",
+  "description": "Monitoring, verification, and refund SDK",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/zauthofficial/zauthSDK"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/@zauthx402/sdk"
+    }
+  ],
+  "repository": "https://github.com/zauthofficial/zauthSDK",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Comment the result of a listing request and, if it passed, open the pull request that adds the entry.
+
+Usage: report_request.py ENTRY_FILE RESULT_FILE
+Reads ISSUE_NUMBER and PASSED from the environment and uses the `gh` and `git` CLIs.
+"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def run(*command):
+    subprocess.run(command, check=True, cwd=ROOT)
+
+
+def main(entry_file, result_file):
+    entry = json.loads(pathlib.Path(entry_file).read_text())
+    findings = [line for line in pathlib.Path(result_file).read_text().splitlines() if ": [" in line]
+    issue = os.environ["ISSUE_NUMBER"]
+    passed = os.environ["PASSED"] == "true"
+
+    if passed:
+        body = "This request meets the [listing criteria](../blob/main/CRITERIA.md). A pull request that adds the entry has been opened for a maintainer to merge."
+    else:
+        problems = "\n".join(f"- {line.split(': ', 1)[1]}" for line in findings)
+        body = (
+            "This request does not meet the [listing criteria](../blob/main/CRITERIA.md) yet:\n\n"
+            f"{problems}\n\nEdit the issue to run the check again."
+        )
+    comment = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "comment.md"
+    comment.write_text(body + "\n")
+    run("gh", "issue", "comment", issue, "--body-file", str(comment), "--edit-last", "--create-if-none")
+    run("gh", "issue", "edit", issue, "--add-label", "meets-criteria" if passed else "needs-changes",
+        "--remove-label", "needs-changes" if passed else "meets-criteria")
+    if not passed:
+        return
+
+    # The id is reduced to [a-z0-9-] by parse_issue.py, so it is safe as a branch and file name.
+    branch = f"listing/{entry['id']}"
+    target = ROOT / "tools" / f"{entry['id']}.json"
+    target.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n")
+    run("git", "config", "user.name", "github-actions[bot]")
+    run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+    run("git", "checkout", "-B", branch)
+    run("git", "add", str(target))
+    run("git", "commit", "-m", f"Add {entry['id']}")
+    run("git", "push", "--force", "origin", branch)
+    existing = subprocess.run(["gh", "pr", "list", "--head", branch, "--json", "number", "--jq", "length"],
+                              capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
+    if existing == "0":
+        run("gh", "pr", "create", "--head", branch, "--title", f"Add {entry['id']}",
+            "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

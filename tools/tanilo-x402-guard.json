@@ -1,0 +1,23 @@
+{
+  "id": "tanilo-x402-guard",
+  "name": "Tanilo x402 Guard",
+  "table": "utilities",
+  "url": "https://tanilo.io/docs/x402-guard",
+  "description": "Pre-payment check of price and spend cap against the buyer's own terms, using published rules; optional signed receipts",
+  "languages": [
+    "JavaScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/TKCollective/tanilo-x402-guard"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/@tanilo/x402-guard"
+    }
+  ],
+  "repository": "https://github.com/TKCollective/tanilo-x402-guard",
+  "request": "https://github.com/x402-foundation/x402/pull/3816",
+  "migrated": true
+}

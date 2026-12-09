@@ -1,0 +1,9 @@
+{
+  "id": "sui-facilitator-uig-studios",
+  "name": "Sui Facilitator (UIG Studios)",
+  "table": "facilitators",
+  "url": "https://github.com/DrVelvetFog/sui-x402-facilitator",
+  "description": "Non-custodial, zero-fee x402 facilitator for Sui mainnet and testnet with USDC support",
+  "request": "https://github.com/x402-foundation/x402/pull/2619",
+  "migrated": true
+}

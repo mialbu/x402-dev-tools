@@ -1,0 +1,28 @@
+name: Monthly listing check
+
+# Re-checks every listing against the criteria. Notices and removals are only
+# written when the repository variable NOTIFY is set to "true"; until then the
+# run only reports what it would do.
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      NOTIFY: ${{ vars.NOTIFY }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check every listing
+        run: python3 scripts/check.py --live --json "$RUNNER_TEMP/report.json" || true
+      - name: Post notices and open removals
+        run: python3 scripts/followup.py "$RUNNER_TEMP/report.json"

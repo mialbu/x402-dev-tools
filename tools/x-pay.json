@@ -1,0 +1,9 @@
+{
+  "id": "x-pay",
+  "name": "X Pay",
+  "table": "facilitators",
+  "url": "https://x-pay.llc/",
+  "description": "x402 v2 facilitator for exact USDC payments on Base mainnet via EIP-3009; merchant API key required for verification and settlement ([capabilities](https://facilitator-xpay.llc/supported))",
+  "request": "https://github.com/x402-foundation/x402/pull/3746",
+  "migrated": true
+}

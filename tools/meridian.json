@@ -1,0 +1,9 @@
+{
+  "id": "meridian",
+  "name": "Meridian",
+  "table": "facilitators",
+  "url": "https://mrdn.finance",
+  "description": "Multi-chain facilitator with developer-first features",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

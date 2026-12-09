@@ -1,0 +1,9 @@
+{
+  "id": "cspr-cloud-x402-facilitator",
+  "name": "CSPR.cloud x402 Facilitator",
+  "table": "facilitators",
+  "url": "https://docs.cspr.cloud/x402-facilitator-api/reference",
+  "description": "x402 facilitator for Casper Mainnet and Testnet, supporting exact payments with CEP-18 tokens via EIP-712 signatures; get an API key on [https://console.cspr.build](https://console.cspr.build)",
+  "request": "https://github.com/x402-foundation/x402/pull/4224",
+  "migrated": true
+}

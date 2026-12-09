@@ -1,0 +1,9 @@
+{
+  "id": "dexter",
+  "name": "Dexter",
+  "table": "facilitators",
+  "url": "https://dexter.cash/facilitator",
+  "description": "Free public x402 facilitator across Solana and EVM chains with no fees and no account required",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

@@ -1,0 +1,9 @@
+{
+  "id": "radius-facilitator",
+  "name": "Radius Facilitator",
+  "table": "facilitators",
+  "url": "https://facilitator.radiustech.xyz",
+  "description": "x402 facilitator for SBC on Radius and USDC on Base, supporting `exact` and `upto` via EIP-3009 and Permit2; no API key required",
+  "request": "https://github.com/x402-foundation/x402/pull/4341",
+  "migrated": true
+}

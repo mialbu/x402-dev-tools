@@ -1,0 +1,9 @@
+{
+  "id": "ftp-canton-facilitator",
+  "name": "FTP Canton Facilitator",
+  "table": "facilitators",
+  "url": "https://www.ftptech.xyz/x402",
+  "description": "Production x402 facilitator for Canton Network mainnet, supporting Canton Coin and CIP-56 tokens",
+  "request": "https://github.com/x402-foundation/x402/pull/3243",
+  "migrated": true
+}

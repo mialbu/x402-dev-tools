@@ -1,0 +1,9 @@
+{
+  "id": "mogami-facilitator",
+  "name": "Mogami Facilitator",
+  "table": "facilitators",
+  "url": "https://facilitator.mogami.tech",
+  "description": "Free, developer-focused facilitator for Base with optional self-hosted Docker deployment",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

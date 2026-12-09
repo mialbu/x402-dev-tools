@@ -1,0 +1,19 @@
+{
+  "id": "mogami",
+  "name": "Mogami",
+  "table": "sdks",
+  "url": "https://mogami.gitbook.io/mogami",
+  "description": "Java x402 stack",
+  "languages": [
+    "Java"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/mogami-tech/"
+    }
+  ],
+  "repository": null,
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

@@ -1,0 +1,23 @@
+{
+  "id": "x402r",
+  "name": "x402r",
+  "table": "interoperable-extensions",
+  "url": "https://x402r.org",
+  "description": "Non-custodial refund and arbitration protocol",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/BackTrackCo/x402r-sdk"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/@x402r/sdk"
+    }
+  ],
+  "repository": "https://github.com/BackTrackCo/x402r-sdk",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

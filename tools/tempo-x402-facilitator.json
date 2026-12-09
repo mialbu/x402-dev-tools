@@ -1,0 +1,9 @@
+{
+  "id": "tempo-x402-facilitator",
+  "name": "Tempo x402 Facilitator",
+  "table": "facilitators",
+  "url": "https://tempo.com/developers/docs/guide/machine-payments/x402-facilitator",
+  "description": "Accepts `exact` USDC payments on Base (EIP-3009 or Permit2) and pays sellers out in OUSD on Tempo mainnet; Tempo Console API key required",
+  "request": "https://github.com/x402-foundation/x402/pull/4411",
+  "migrated": true
+}

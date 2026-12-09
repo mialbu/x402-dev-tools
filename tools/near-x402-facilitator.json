@@ -1,0 +1,9 @@
+{
+  "id": "near-x402-facilitator",
+  "name": "NEAR x402 Facilitator",
+  "table": "facilitators",
+  "url": "https://x402.mikedotexe.com/",
+  "description": "Independent open-source facilitator for exact Circle USDC payments on NEAR and Base, with sponsored gas and durable settlement recovery",
+  "request": "https://github.com/x402-foundation/x402/pull/2941",
+  "migrated": true
+}

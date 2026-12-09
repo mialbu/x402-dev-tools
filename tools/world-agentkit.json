@@ -1,0 +1,23 @@
+{
+  "id": "world-agentkit",
+  "name": "World AgentKit",
+  "table": "interoperable-extensions",
+  "url": "https://docs.world.org/agents/agent-kit/integrate",
+  "description": "Verify human-backed agents",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/worldcoin/agentkit"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/@worldcoin/agentkit"
+    }
+  ],
+  "repository": "https://github.com/worldcoin/agentkit",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

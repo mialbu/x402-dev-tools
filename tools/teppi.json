@@ -1,0 +1,27 @@
+{
+  "id": "teppi",
+  "name": "Teppi",
+  "table": "utilities",
+  "url": "https://teppi.xyz",
+  "description": "Check a seller's paid delivery record before signing, and verify signed receipts",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/teppi-xyz/teppi-client"
+    },
+    {
+      "label": "Docs",
+      "url": "https://api.teppi.xyz/docs/integrations"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/teppi-client"
+    }
+  ],
+  "repository": "https://github.com/teppi-xyz/teppi-client",
+  "request": "https://github.com/x402-foundation/x402/pull/3836",
+  "migrated": true
+}

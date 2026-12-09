@@ -1,0 +1,23 @@
+{
+  "id": "affixio",
+  "name": "AffixIO",
+  "table": "utilities",
+  "url": "https://github.com/AffixIO/SDK",
+  "description": "Optional client-side policy gate using x402's pre-payment hook before a payment payload is created",
+  "languages": [
+    "TypeScript"
+  ],
+  "links": [
+    {
+      "label": "GitHub example",
+      "url": "https://github.com/AffixIO/SDK/tree/main/examples/x402-before-pay"
+    },
+    {
+      "label": "npm",
+      "url": "https://www.npmjs.com/package/affixio"
+    }
+  ],
+  "repository": "https://github.com/AffixIO/SDK",
+  "request": "https://github.com/x402-foundation/x402/pull/3518",
+  "migrated": true
+}

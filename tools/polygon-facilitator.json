@@ -1,0 +1,9 @@
+{
+  "id": "polygon-facilitator",
+  "name": "Polygon Facilitator",
+  "table": "facilitators",
+  "url": "https://docs.polygon.technology/payment-services/agentic-payments/x402/intro/",
+  "description": "Production-grade x402 facilitator for Polygon Mainnet and Amoy testnet",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

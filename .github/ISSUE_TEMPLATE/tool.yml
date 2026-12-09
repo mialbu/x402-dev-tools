@@ -1,0 +1,91 @@
+name: List a tool
+description: Request a listing for a third-party SDK, interoperable extension or utility
+title: "List: "
+labels: ["listing-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A workflow checks this request against the [listing criteria](https://github.com/mialbu/x402-dev-tools/blob/main/CRITERIA.md) and comments with the result. Edit the issue to run the check again.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: dropdown
+    id: table
+    attributes:
+      label: Table
+      description: An interoperable extension reads or writes `extensions` on x402 payloads. A utility never touches it.
+      options:
+        - Third-party SDK
+        - Interoperable extension
+        - Utility
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Website or documentation
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      description: One sentence saying what the tool does. No prices or marketing claims.
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages
+      description: Comma-separated, for example `TypeScript, Python`.
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      description: The public GitHub repository that contains the source of the tool itself, under an OSI-approved license.
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Other links
+      description: "One per line, as `Label: URL`, for example `npm: https://www.npmjs.com/package/name`."
+  - type: input
+    id: evidence-path
+    attributes:
+      label: File with the x402 integration
+      description: Path in the repository, on the default branch. For an interoperable extension, the file that reads or writes `extensions`.
+      placeholder: src/client.ts
+    validations:
+      required: true
+  - type: input
+    id: evidence-pattern
+    attributes:
+      label: Text in that file that shows it
+      description: A short piece of code from that file, such as the SDK hook it registers. The monthly check looks for it again.
+      placeholder: onBeforePaymentCreation
+    validations:
+      required: true
+  - type: dropdown
+    id: vendor-service
+    attributes:
+      label: Vendor service
+      options:
+        - The tool does not need a service operated by its vendor
+        - The tool calls a service operated by its vendor
+    validations:
+      required: true
+  - type: input
+    id: relation
+    attributes:
+      label: Your relation to the project
+      placeholder: Maintainer, employee, user, none
+    validations:
+      required: true

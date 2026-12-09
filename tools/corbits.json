@@ -1,0 +1,9 @@
+{
+  "id": "corbits",
+  "name": "Corbits",
+  "table": "facilitators",
+  "url": "https://corbits.dev",
+  "description": "Production-grade multi-network, multi-token facilitator supporting EVM and Solana",
+  "request": "https://github.com/x402-foundation/x402/pull/2474",
+  "migrated": true
+}

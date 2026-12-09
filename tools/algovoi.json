@@ -1,0 +1,9 @@
+{
+  "id": "algovoi",
+  "name": "AlgoVoi",
+  "table": "facilitators",
+  "url": "https://pay.algovoi.co.uk",
+  "description": "Chain-agnostic x402 facilitator across 12 mainnet chains incl. Algorand, Base, Solana, Stellar, Hedera, Voi and Tempo; hosted or self-hosted",
+  "request": "https://github.com/x402-foundation/x402/pull/3271",
+  "migrated": true
+}

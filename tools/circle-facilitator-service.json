@@ -1,0 +1,9 @@
+{
+  "id": "circle-facilitator-service",
+  "name": "Circle Facilitator Service",
+  "table": "facilitators",
+  "url": "https://developers.circle.com/facilitator-service",
+  "description": "Circle-hosted facilitator for USDC on Arc, Base and Polygon PoS; screens buyer and seller and pays settlement gas; Circle Console API key required",
+  "request": "https://github.com/x402-foundation/x402/pull/4402",
+  "migrated": true
+}

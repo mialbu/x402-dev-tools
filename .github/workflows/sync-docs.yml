@@ -1,0 +1,33 @@
+name: Sync docs
+
+# Opens a pull request in the docs repository with the regenerated listing pages.
+# Inactive until the repository variable DOCS_REPO and the app secrets are set.
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: vars.DOCS_REPO != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Render the docs pages
+        run: python3 scripts/generate.py --out "$RUNNER_TEMP/pages"
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          app-id: ${{ secrets.SYNC_APP_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          DOCS_REPO: ${{ vars.DOCS_REPO }}
+          DOCS_PATH: docs/dev-tools
+        run: python3 scripts/sync.py "$RUNNER_TEMP/pages"

@@ -1,0 +1,9 @@
+{
+  "id": "solvador",
+  "name": "Solvador",
+  "table": "facilitators",
+  "url": "https://solvador.com",
+  "description": "Multi-network facilitator with broad mainnet coverage across EVM plus Solana and NEAR, supporting multiple schemes and extensions",
+  "request": "https://github.com/x402-foundation/x402/pull/2757",
+  "migrated": true
+}
