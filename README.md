@@ -12,7 +12,7 @@ The source of the third-party SDKs, extensions, utilities and facilitators liste
 4. **Published.** The tables in the x402 docs are generated from this repository.
 5. **Kept current.** Every month the same checks run on all listings. A listing that stops meeting the criteria gets a notice and is removed after 30 days if nothing changes.
 
-Some listed tools are marked as **featured**. That is a judgement by a small allowlist of people and is the only part of the process that is not a check. See [Featured tools](CRITERIA.md#featured-tools).
+Every tool passes the same criteria. There is no ranking and no featured tier.
 
 ## Layout
 
@@ -20,7 +20,6 @@ Some listed tools are marked as **featured**. That is a judgement by a small all
 |---|---|
 | [`CRITERIA.md`](CRITERIA.md) | What qualifies a tool, when it is removed, how the criteria change |
 | `tools/` | One file per listed tool |
-| [`featured.json`](featured.json) | The featured tools, with who added them and why |
 | `templates/` | The docs pages the tables are rendered into |
 | `scripts/check.py` | The criteria checks |
 | `scripts/generate.py` | Renders the docs pages |

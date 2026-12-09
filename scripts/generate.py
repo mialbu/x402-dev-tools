@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the listing tables from tools/*.json and featured.json.
+"""Render the listing tables from tools/*.json.
 
 Usage: generate.py [--out DIR | --check DOCS_DIR]
 
@@ -19,46 +19,38 @@ TABLES = {
     "utilities": "Third-party utilities",
     "facilitators": "Facilitators",
 }
-FEATURED_MARK = "★ "
 
 
 def load():
-    tools = [json.loads(p.read_text()) for p in sorted((ROOT / "tools").glob("*.json"))]
-    featured_file = ROOT / "featured.json"
-    featured = {f["id"] for f in json.loads(featured_file.read_text())} if featured_file.exists() else set()
-    return tools, featured
+    return [json.loads(p.read_text()) for p in sorted((ROOT / "tools").glob("*.json"))]
 
 
-def name_cell(tool, featured):
-    mark = FEATURED_MARK if tool["id"] in featured else ""
-    return f"{mark}[{tool['name']}]({tool['url']})"
-
-
-def row(tool, featured):
+def row(tool):
+    name = f"[{tool['name']}]({tool['url']})"
     if tool["table"] == "facilitators":
-        return f"| {name_cell(tool, featured)} | {tool['description']} |"
+        return f"| {name} | {tool['description']} |"
     links = " · ".join(f"[{link['label']}]({link['url']})" for link in tool["links"])
-    return f"| {name_cell(tool, featured)} | {tool['description']} | {', '.join(tool['languages'])} | {links} |"
+    return f"| {name} | {tool['description']} | {', '.join(tool['languages'])} | {links} |"
 
 
-def table(key, tools, featured):
+def table(key, tools):
     rows = sorted((t for t in tools if t["table"] == key), key=lambda t: t["name"].lower())
     if key == "facilitators":
         header = "| Name | Description |\n| ---- | ----------- |"
     else:
         header = "| Name | Description | Languages | Links |\n| ---- | ----------- | --------- | ----- |"
-    return "\n".join([header, *(row(t, featured) for t in rows)])
+    return "\n".join([header, *(row(t) for t in rows)])
 
 
-def render(tools, featured):
-    return "\n\n".join(f"## {title}\n\n{table(key, tools, featured)}" for key, title in TABLES.items())
+def render(tools):
+    return "\n\n".join(f"## {title}\n\n{table(key, tools)}" for key, title in TABLES.items())
 
 
-def write_pages(out_dir, tools, featured):
+def write_pages(out_dir, tools):
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for template in sorted((ROOT / "templates").glob("*.md")):
-        text = re.sub(r"\{\{table:([a-z-]+)\}\}", lambda m: table(m.group(1), tools, featured), template.read_text())
+        text = re.sub(r"\{\{table:([a-z-]+)\}\}", lambda m: table(m.group(1), tools), template.read_text())
         (out / template.name).write_text(text)
 
 
@@ -68,13 +60,13 @@ def normalise(line):
     return " | ".join(cells)
 
 
-def check(docs_dir, tools, featured):
+def check(docs_dir, tools):
     current = set()
     for page in ("third-party-sdks.md", "third-party-extensions.md", "facilitators.md"):
         for line in (pathlib.Path(docs_dir) / page).read_text().splitlines():
             if line.startswith("| ["):
                 current.add(normalise(line))
-    generated = {normalise(row(t, featured)) for t in tools}
+    generated = {normalise(row(t)) for t in tools}
     for line in sorted(current - generated):
         print("only in docs:  ", line[:110])
     for line in sorted(generated - current):
@@ -84,10 +76,10 @@ def check(docs_dir, tools, featured):
 
 
 if __name__ == "__main__":
-    all_tools, featured_ids = load()
+    all_tools = load()
     if len(sys.argv) == 3 and sys.argv[1] == "--check":
-        sys.exit(check(sys.argv[2], all_tools, featured_ids))
+        sys.exit(check(sys.argv[2], all_tools))
     if len(sys.argv) == 3 and sys.argv[1] == "--out":
-        write_pages(sys.argv[2], all_tools, featured_ids)
+        write_pages(sys.argv[2], all_tools)
     else:
-        print(render(all_tools, featured_ids))
+        print(render(all_tools))

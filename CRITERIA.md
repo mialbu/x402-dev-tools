@@ -4,10 +4,7 @@ These criteria decide whether a third-party tool or facilitator is listed in the
 
 A listing is not an endorsement or a security review of the tool.
 
-## Two tiers
-
-- **Listed**: the tool meets every criterion below. This is decided by the checks, not by a person.
-- **Featured**: a listed tool that a member of the allowlist has marked as high-value. See [Featured tools](#featured-tools).
+Every tool passes the same criteria. There is no ranking and no featured tier.
 
 ## All listings
 
@@ -32,12 +29,6 @@ A facilitator may be closed source, paid, or require an API key.
 ## Removal
 
 A row is removed when its tool no longer meets these criteria. A notice is first posted on an issue in this repository, naming the criterion and mentioning the requester. If the tool does not meet the criteria again within 30 days, the row is removed. A listing that puts users at risk is removed immediately. A removed tool can be requested again.
-
-## Featured tools
-
-- Only members of the allowlist team mark a tool as featured, by adding it to [`featured.json`](featured.json) with a one-line reason.
-- Nobody features a tool they are affiliated with.
-- A featured entry expires 12 months after it was added unless it is renewed.
 
 ## Changing the criteria
 

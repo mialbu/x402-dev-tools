@@ -11,14 +11,11 @@ What an organisation admin needs to create before this repository can go live.
 - Protect `main`: require a pull request and one approving review, and require review from code owners.
 - Create the labels `listing-request`, `meets-criteria`, `needs-changes` and `listing-check-failed`.
 
-## 2. Teams
+## 2. Team
 
-| Team | Access | Role |
-|---|---|---|
-| `dev-tools` | Write on this repository only | Merges requests that pass the checks, handles objections |
-| `dev-tools-featured` | Write on this repository only | The allowlist: decides what is featured |
+Create the team `dev-tools` with write access to this repository only. Its members merge requests that pass the checks and handle objections.
 
-Then update `.github/CODEOWNERS`: `CRITERIA.md` to the core maintainers, `featured.json` to `dev-tools-featured`, everything else to `dev-tools`.
+Then update `.github/CODEOWNERS`: `CRITERIA.md` to the core maintainers, everything else to `dev-tools`.
 
 ## 3. GitHub App for the docs sync
 
