@@ -59,7 +59,8 @@ def parse(body, request_url, requester):
             "path": fields.get("File with the x402 integration", ""),
             "pattern": fields.get("Text in that file that shows it", ""),
         }
-        entry["depends_on_vendor_service"] = "does not need a service" not in fields.get("Vendor service", "")
+        # The form requires this box, but an issue can be edited or created without the form.
+        entry["depends_on_vendor_service"] = not re.search(r"^- \[[xX]\] I confirm", fields.get("Vendor service", ""), re.MULTILINE)
     entry["request"] = request_url
     entry["requested_by"] = requester
     contacts = [name.lstrip("@") for name in items(fields.get("Additional contacts", ""))]

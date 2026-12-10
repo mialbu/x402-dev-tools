@@ -75,15 +75,14 @@ body:
       placeholder: onBeforePaymentCreation
     validations:
       required: true
-  - type: dropdown
+  - type: checkboxes
     id: vendor-service
     attributes:
       label: Vendor service
+      description: A tool that is only a client for a closed-source service is not listed.
       options:
-        - The tool does not need a service operated by its vendor
-        - The tool calls a service operated by its vendor
-    validations:
-      required: true
+        - label: I confirm that the tool does its job without calling a service operated by its vendor.
+          required: true
   - type: input
     id: contacts
     attributes:

@@ -95,7 +95,7 @@ def structural(entry, path, others, legacy):
         if not entry.get("repository"):
             fail("open-source", "the row links the tool's repository")
         if entry.get("depends_on_vendor_service") is True:
-            fail("open-source", "the tool must not be only a client for a closed-source service")
+            fail("open-source", "the request confirms that the tool does not call a service operated by its vendor")
         if not entry.get("evidence") and not legacy:
             fail("integration", "the request cites the file where the tool integrates with x402")
 
