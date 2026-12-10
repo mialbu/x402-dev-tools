@@ -88,7 +88,7 @@ def structural(entry, path, others, legacy):
         fail("format", "contacts are at most two GitHub usernames")
 
     if entry["table"] == "facilitators":
-        for field in ("supported_url", "api_docs_url", "mainnet_networks", "qualification"):
+        for field in ("supported_url", "api_docs_url"):
             if not entry.get(field) and not legacy:
                 fail("facilitator", f"missing `{field}`")
     else:
@@ -130,15 +130,13 @@ def live(entry):
                 kinds = json.loads(body).get("kinds", []) if status == 200 else None
             except (ValueError, AttributeError):
                 kinds = None
-            if kinds is None:
+            # Only what the reference SDK needs to use a facilitator: a protocol v2 kind with a scheme and a network.
+            usable = lambda kind: (isinstance(kind, dict) and kind.get("x402Version") == 2
+                                   and isinstance(kind.get("scheme"), str) and isinstance(kind.get("network"), str))
+            if not isinstance(kinds, list):
                 fail("facilitator", "`/supported` is publicly reachable and returns a valid response")
-            else:
-                networks = {kind.get("network") for kind in kinds if kind.get("x402Version") == 2}
-                missing = [n for n in entry.get("mainnet_networks", []) if n not in networks]
-                if not networks:
-                    fail("facilitator", "`/supported` lists no protocol v2 kinds")
-                elif missing:
-                    fail("facilitator", f"`/supported` does not list {', '.join(missing)} for protocol v2")
+            elif not any(usable(kind) for kind in kinds):
+                fail("facilitator", "`/supported` lists no protocol v2 kind with a scheme and a network")
         return problems
 
     match = GITHUB_REPO.match(entry.get("repository") or "")

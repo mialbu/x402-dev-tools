@@ -43,8 +43,6 @@ def parse(body, request_url, requester):
     if entry["table"] == "facilitators":
         entry["supported_url"] = fields.get("URL of /supported", "")
         entry["api_docs_url"] = fields.get("API documentation for /verify and /settle", "")
-        entry["mainnet_networks"] = items(fields.get("Mainnet networks", ""))
-        entry["qualification"] = fields.get("Volume or network evidence", "")
     else:
         entry["languages"] = items(fields.get("Languages", ""))
         entry["repository"] = fields.get("Repository", "").rstrip("/")

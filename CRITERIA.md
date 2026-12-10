@@ -23,8 +23,7 @@ Every tool passes the same criteria. There is no ranking between listed tools.
 
 A facilitator may be closed source, paid, or require an API key.
 
-- It exposes `/supported`, `/verify` and `/settle`, so it works with the official SDKs. `/supported` is publicly reachable without credentials and returns a valid protocol v2 response that includes at least one mainnet network. `/verify` and `/settle` are described in public API documentation.
-- It settles real payment volume, or the network it serves names it as a facilitator. For the latter, the request links the network's official documentation that names it, or evidence that the network's foundation operates it.
+- It exposes `/supported`, `/verify` and `/settle`, so it works with the official SDKs. `/supported` is publicly reachable without credentials and returns a valid protocol v2 response. `/verify` and `/settle` are described in public API documentation.
 
 ## Removal
 

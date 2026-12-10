@@ -43,20 +43,6 @@ body:
     validations:
       required: true
   - type: input
-    id: mainnet-networks
-    attributes:
-      label: Mainnet networks
-      description: Comma-separated CAIP-2 identifiers that `/supported` lists for protocol v2, for example `eip155:8453`.
-    validations:
-      required: true
-  - type: textarea
-    id: qualification
-    attributes:
-      label: Volume or network evidence
-      description: Either evidence of settled payment volume, or a link to the network's official documentation that names this facilitator.
-    validations:
-      required: true
-  - type: input
     id: contacts
     attributes:
       label: Additional contacts
