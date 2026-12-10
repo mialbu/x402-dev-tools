@@ -4,6 +4,7 @@
 Usage: report_request.py ENTRY_FILE RESULT_FILE
 Reads ISSUE_NUMBER, ISSUE_URL and PASSED from the environment and uses the `gh` and `git` CLIs.
 """
+import datetime
 import json
 import os
 import pathlib
@@ -38,7 +39,9 @@ def main(entry_file, result_file):
             "To run the check again, edit the issue, or comment `/check` if you fixed something outside of it. "
             "A request that has not passed for 7 days is closed; reopening it runs the check again."
         )
-    upsert_comment(issue, MARKER, body)
+    # The time makes every check visible and restarts the clock for stale requests.
+    checked = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    upsert_comment(issue, MARKER, f"{body}\n\n_Last checked: {checked}._")
     run("gh", "issue", "edit", issue, "--add-label", "meets-criteria" if passed else "needs-changes",
         "--remove-label", "needs-changes" if passed else "meets-criteria")
 
