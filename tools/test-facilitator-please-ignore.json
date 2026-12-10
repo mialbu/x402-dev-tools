@@ -1,0 +1,11 @@
+{
+  "id": "test-facilitator-please-ignore",
+  "name": "Test facilitator please ignore",
+  "table": "facilitators",
+  "url": "https://docs.x402.org/core-concepts/facilitator",
+  "description": "Workflow test entry that is removed again right after the check",
+  "supported_url": "https://x402.org/facilitator/supported",
+  "api_docs_url": "https://docs.x402.org/core-concepts/facilitator",
+  "request": "https://github.com/mialbu/x402-dev-tools/issues/14",
+  "requested_by": "mialbu"
+}
