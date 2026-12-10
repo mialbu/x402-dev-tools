@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Act on the monthly check: post notices, close resolved ones, open removals.
+"""Act on the scheduled check: post notices, close resolved ones, open removals.
 
 Usage: followup.py REPORT_JSON
 
 For every listing that fails a criterion, an issue labelled `listing-check-failed`
 is opened as the notice. When such an issue is older than GRACE_DAYS and the
 listing still fails, a pull request that removes the entry is opened. When the
-listing passes again, the issue is closed.
+listing passes again, the issue is closed and a pending removal is withdrawn.
 
 Nothing is written unless NOTIFY=true; otherwise the planned actions are printed.
 """
@@ -47,6 +47,9 @@ def main(report_file):
             if notice:
                 act(f"close notice for {entry_id}", "gh", "issue", "close", str(notice["number"]),
                     "--comment", "The listing meets the criteria again.")
+                if gh("pr", "list", "--head", f"remove/{entry_id}", "--json", "number", "--jq", "length").strip() != "0":
+                    act(f"withdraw removal for {entry_id}", "gh", "pr", "close", f"remove/{entry_id}", "--delete-branch",
+                        "--comment", "The listing meets the criteria again.")
             continue
         entry = json.loads((ROOT / "tools" / f"{entry_id}.json").read_text())
         if not notice:

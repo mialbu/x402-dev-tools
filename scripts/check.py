@@ -57,8 +57,13 @@ def github(path):
     return status, (json.loads(body) if body else None)
 
 
-def structural(entry, path, others):
-    """Checks that need no network. `others` are all other entries."""
+def structural(entry, path, others, legacy):
+    """Checks that need no network.
+
+    `path` is the entry's file when it is a listing in tools/, or None for a request.
+    `others` are the listed entries it is compared with. `legacy` is true for a listing
+    that was migrated before the criteria existed and lacks the fields a request must carry.
+    """
     problems = []
 
     def fail(criterion, message):
@@ -77,7 +82,6 @@ def structural(entry, path, others):
     if "\n" in entry["description"] or PRICE.search(entry["description"]):
         fail("description", "the description is one sentence without prices")
 
-    legacy = entry.get("migrated", False)
     if entry["table"] == "facilitators":
         for field in ("supported_url", "api_docs_url", "mainnet_networks", "qualification"):
             if not entry.get(field) and not legacy:
@@ -93,7 +97,8 @@ def structural(entry, path, others):
     for other in others:
         same_repo = entry.get("repository") and entry.get("repository") == other.get("repository")
         same_endpoint = entry.get("supported_url") and entry.get("supported_url") == other.get("supported_url")
-        if other["id"] != entry["id"] and (other["name"].lower() == entry["name"].lower() or same_repo or same_endpoint):
+        same_name = other["name"].lower() == entry["name"].lower()
+        if other["id"] == entry["id"] or same_name or same_repo or same_endpoint:
             fail("one-row", f"the same package or service is already listed as `{other['id']}`")
     return problems
 
@@ -163,9 +168,14 @@ def main(argv):
     targets = {p: json.loads(p.read_text()) for p in files} if files else listed
 
     report = {}
+    listed_by_id = {entry["id"]: entry for entry in listed.values() if entry.get("id")}
     for path, entry in targets.items():
-        others = [e for p, e in listed.items() if p.resolve() != path.resolve()]
-        problems = structural(entry, path if path.parent.name == "tools" else None, others)
+        # A file in tools/ is a listing and may update its own entry. Anything else is a
+        # request, which must not reuse the id of an existing listing.
+        is_listing = path.parent.name == "tools"
+        others = [e for e in listed.values() if not (is_listing and e.get("id") == entry.get("id"))]
+        legacy = is_listing and listed_by_id.get(entry.get("id"), {}).get("migrated", False) and entry.get("migrated", False)
+        problems = structural(entry, path if is_listing else None, others, legacy)
         if run_live and not any(c == "format" for c, _ in problems):
             problems += live(entry)
         report[entry.get("id", path.stem)] = [{"criterion": c, "message": m} for c, m in problems]

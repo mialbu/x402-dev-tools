@@ -17,6 +17,11 @@ def run(*command):
     subprocess.run(command, check=True, cwd=ROOT)
 
 
+def open_pull_requests(branch):
+    return subprocess.run(["gh", "pr", "list", "--head", branch, "--json", "number", "--jq", "length"],
+                          capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
+
+
 def main(entry_file, result_file):
     entry = json.loads(pathlib.Path(entry_file).read_text())
     findings = [line for line in pathlib.Path(result_file).read_text().splitlines() if ": [" in line]
@@ -36,11 +41,16 @@ def main(entry_file, result_file):
     run("gh", "issue", "comment", issue, "--body-file", str(comment), "--edit-last", "--create-if-none")
     run("gh", "issue", "edit", issue, "--add-label", "meets-criteria" if passed else "needs-changes",
         "--remove-label", "needs-changes" if passed else "meets-criteria")
+
+    # One branch per request, so an edited request updates or withdraws its own pull request.
+    branch = f"listing/request-{int(issue)}"
     if not passed:
+        if open_pull_requests(branch) != "0":
+            run("gh", "pr", "close", branch, "--delete-branch",
+                "--comment", "The request no longer meets the listing criteria.")
         return
 
-    # The id is reduced to [a-z0-9-] by parse_issue.py, so it is safe as a branch and file name.
-    branch = f"listing/{entry['id']}"
+    # The id is reduced to [a-z0-9-] by parse_issue.py, so it is safe as a file name.
     target = ROOT / "tools" / f"{entry['id']}.json"
     target.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n")
     run("git", "config", "user.name", "github-actions[bot]")
@@ -49,9 +59,7 @@ def main(entry_file, result_file):
     run("git", "add", str(target))
     run("git", "commit", "-m", f"Add {entry['id']}")
     run("git", "push", "--force", "origin", branch)
-    existing = subprocess.run(["gh", "pr", "list", "--head", branch, "--json", "number", "--jq", "length"],
-                              capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
-    if existing == "0":
+    if open_pull_requests(branch) == "0":
         run("gh", "pr", "create", "--head", branch, "--title", f"Add {entry['id']}",
             "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
 

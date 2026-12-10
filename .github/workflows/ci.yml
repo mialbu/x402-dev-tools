@@ -9,11 +9,41 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Check that every listing is well-formed and unique
         run: python3 scripts/check.py --format-only
-      - name: Render the docs pages
+      - name: Render the listing tables
         run: python3 scripts/generate.py --out dist
+
+  # Every listing a pull request adds or changes must meet the criteria. The check
+  # runs with the scripts from the base branch, so a pull request cannot change
+  # the rules it is checked against.
+  criteria:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - name: Check changed listings against the criteria
+        run: |
+          if [ ! -d base/tools ]; then
+            echo "Initial import: the listings are checked by the scheduled run."
+            exit 0
+          fi
+          mapfile -t changed < <(git diff --name-only --diff-filter=AM "$BASE_SHA" HEAD -- tools/)
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo "No listings changed."
+            exit 0
+          fi
+          python3 base/scripts/check.py --live "${changed[@]}"
