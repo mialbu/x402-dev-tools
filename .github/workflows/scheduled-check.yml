@@ -1,4 +1,4 @@
-name: Monthly listing check
+name: Scheduled listing check
 
 # Re-checks every listing against the criteria. Notices and removals are only
 # written when the repository variable NOTIFY is set to "true"; until then the
@@ -6,7 +6,7 @@ name: Monthly listing check
 
 on:
   schedule:
-    - cron: "0 6 1 * *"
+    - cron: "0 6 * * 1" # Mondays, 06:00 UTC
   workflow_dispatch:
 
 permissions:

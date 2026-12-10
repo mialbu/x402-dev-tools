@@ -1,10 +1,10 @@
 # Listing criteria
 
-These criteria decide whether a third-party tool or facilitator is listed in the x402 developer tools. They are checked by a workflow when a listing is requested and again every month.
+These criteria decide whether a third-party tool or facilitator is listed in the x402 developer tools. They are checked by a workflow when a listing is requested and again every week.
 
 A listing is not an endorsement or a security review of the tool.
 
-Every tool passes the same criteria. There is no ranking and no featured tier.
+Every tool passes the same criteria. There is no ranking between listed tools.
 
 ## All listings
 
@@ -32,4 +32,4 @@ A row is removed when its tool no longer meets these criteria. A notice is first
 
 ## Changing the criteria
 
-A change to this file is a pull request approved by the x402 core maintainers. A stricter criterion applies to existing listings 30 days after it is merged; after that, the removal process above applies.
+A change to this file is a pull request approved by the maintainers of this repository. A stricter criterion applies to existing listings 30 days after it is merged; after that, the removal process above applies.

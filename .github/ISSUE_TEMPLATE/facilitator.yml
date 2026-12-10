@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        A workflow checks this request against the [listing criteria](https://github.com/mialbu/x402-dev-tools/blob/main/CRITERIA.md) and comments with the result. Edit the issue to run the check again.
+        A workflow checks this request against the [listing criteria](https://github.com/x402-foundation/awesome-x402-tools/blob/main/CRITERIA.md) and comments with the result. To run it again, edit the issue or comment `/check`.
+
+        Listings are checked again every week. If yours stops meeting the criteria, an issue in this repository mentions you, and the listing is removed if that is not resolved within 30 days.
   - type: input
     id: name
     attributes:
@@ -54,6 +56,12 @@ body:
       description: Either evidence of settled payment volume, or a link to the network's official documentation that names this facilitator.
     validations:
       required: true
+  - type: input
+    id: contacts
+    attributes:
+      label: Additional contacts
+      description: Up to two more GitHub usernames to mention if the listing stops meeting the criteria, comma-separated. You are always mentioned.
+      placeholder: octocat, hubot
   - type: input
     id: relation
     attributes:

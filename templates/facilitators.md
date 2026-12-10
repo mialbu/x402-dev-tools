@@ -3,7 +3,7 @@ title: "Facilitators"
 description: "Production facilitator services for x402 payments."
 ---
 
-This page is generated from the [x402 developer tools](https://github.com/mialbu/x402-dev-tools) repository. To request a listing or report an outdated one, open an issue there.
+These listings are maintained in [awesome-x402-tools](https://github.com/x402-foundation/awesome-x402-tools). To request a listing or report an outdated one, open an issue there.
 
 [Facilitators](/core-concepts/facilitator) verify and settle x402 payments on behalf of resource servers. 
 Anyone can run a facilitator. You can [run your own](/core-concepts/network-and-token-support#running-your-own-facilitator) or [self-facilitate](https://github.com/x402-foundation/x402/tree/main/examples/typescript/servers/self-facilitation). 

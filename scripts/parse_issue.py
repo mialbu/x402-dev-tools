@@ -62,6 +62,9 @@ def parse(body, request_url, requester):
         entry["depends_on_vendor_service"] = "does not need a service" not in fields.get("Vendor service", "")
     entry["request"] = request_url
     entry["requested_by"] = requester
+    contacts = [name.lstrip("@") for name in items(fields.get("Additional contacts", ""))]
+    if contacts:
+        entry["contacts"] = contacts
     return entry
 
 

@@ -3,6 +3,6 @@ title: "Third-Party SDKs"
 description: "Community-maintained x402 SDKs."
 ---
 
-This page is generated from the [x402 developer tools](https://github.com/mialbu/x402-dev-tools) repository. To request a listing or report an outdated one, open an issue there.
+These listings are maintained in [awesome-x402-tools](https://github.com/x402-foundation/awesome-x402-tools). To request a listing or report an outdated one, open an issue there.
 
 {{table:sdks}}

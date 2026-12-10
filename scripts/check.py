@@ -29,6 +29,7 @@ OSI_LICENSES = {
 PRICE = re.compile(r"[$€£]\s?\d|\b\d+(\.\d+)?\s?(USD|USDC|EUR)\b")
 GITHUB_REPO = re.compile(r"^https://github\.com/([^/]+)/([^/#?]+?)(?:\.git)?/?$")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+USERNAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 REGISTRY_API = re.compile(r"^https://www\.npmjs\.com/package/(.+?)/?$")
 
 
@@ -81,6 +82,10 @@ def structural(entry, path, others, legacy):
         return problems
     if "\n" in entry["description"] or PRICE.search(entry["description"]):
         fail("description", "the description is one sentence without prices")
+    people = [entry["requested_by"]] if entry.get("requested_by") else []
+    people += entry.get("contacts", [])
+    if len(entry.get("contacts", [])) > 2 or not all(isinstance(p, str) and USERNAME.match(p) for p in people):
+        fail("format", "contacts are at most two GitHub usernames")
 
     if entry["table"] == "facilitators":
         for field in ("supported_url", "api_docs_url", "mainnet_networks", "qualification"):

@@ -1,15 +1,2 @@
-# The last matching pattern wins.
-#
-# Draft: @mialbu stands in for both teams until they exist in the organisation.
-# Target owners are named in the comments; see docs/SETUP.md.
-
-# Listings: the dev-tools team.
-*                 @mialbu
-
-# The rules and everything that enforces them: the core maintainers.
-/CRITERIA.md      @mialbu
-/README.md        @mialbu
-/.github/         @mialbu
-/scripts/         @mialbu
-/templates/       @mialbu
-/docs/            @mialbu
+# The dev-tools team maintains this repository.
+*   @x402-foundation/dev-tools

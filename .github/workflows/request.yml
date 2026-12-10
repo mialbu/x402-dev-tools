@@ -1,11 +1,16 @@
 name: Listing request
 
-# Runs when a request form is submitted or edited. The issue text is untrusted:
-# it reaches the scripts only through files and environment variables.
+# Checks a listing request when its form is submitted, edited or reopened, or when
+# the requester comments `/check`. A `/check` on a notice re-checks that listing.
+#
+# Issue and comment text is untrusted: it reaches the scripts only through
+# environment variables and files, never as part of a command.
 
 on:
   issues:
-    types: [opened, edited]
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: write
@@ -17,8 +22,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    if: contains(github.event.issue.labels.*.name, 'listing-request') && github.event.issue.state == 'open'
+  request:
+    if: >-
+      github.event.issue.state == 'open' &&
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'listing-request') &&
+      (github.event_name == 'issues' ||
+        (startsWith(github.event.comment.body, '/check') &&
+          (github.event.comment.user.login == github.event.issue.user.login ||
+            contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))))
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -47,3 +59,22 @@ jobs:
         env:
           PASSED: ${{ steps.check.outputs.passed }}
         run: python3 scripts/report_request.py "$RUNNER_TEMP/entry.json" "$RUNNER_TEMP/result.txt"
+
+  notice:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.state == 'open' &&
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'listing-check-failed') &&
+      startsWith(github.event.comment.body, '/check')
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_TITLE: ${{ github.event.issue.title }}
+      COMMENTER: ${{ github.event.comment.user.login }}
+      ASSOCIATION: ${{ github.event.comment.author_association }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check the listing again
+        run: python3 scripts/recheck_notice.py
