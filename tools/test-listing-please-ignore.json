@@ -1,0 +1,22 @@
+{
+  "id": "test-listing-please-ignore",
+  "name": "Test listing please ignore",
+  "table": "utilities",
+  "url": "https://docs.x402.org",
+  "description": "Workflow test entry that is removed again right after the check",
+  "languages": [
+    "TypeScript"
+  ],
+  "repository": "https://github.com/x402-foundation/x402",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/x402-foundation/x402"
+    }
+  ],
+  "evidence": {
+    "path": "README.md",
+    "pattern": "x402"
+  },
+  "depends_on_vendor_service": false
+}
