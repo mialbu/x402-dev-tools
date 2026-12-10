@@ -27,8 +27,8 @@ def comments(issue):
 def open_issues(*labels):
     """Open issues that carry all the labels. Uses the REST list, which is consistent right after a write."""
     path = f"repos/{repo()}/issues?state=open&per_page=100&labels={','.join(labels)}"
-    pages = json.loads(gh("api", "--paginate", "--slurp", path))
-    return [issue for page in pages for issue in page if "pull_request" not in issue]
+    lines = gh("api", "--paginate", path, "--jq", ".[] | @json").splitlines()
+    return [issue for issue in map(json.loads, lines) if "pull_request" not in issue]
 
 
 def find_comment(issue, marker):
