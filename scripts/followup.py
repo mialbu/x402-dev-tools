@@ -17,7 +17,7 @@ import os
 import pathlib
 import sys
 
-from gh import ROOT, find_comment, gh, mentions, open_pull_requests, run
+from gh import ROOT, find_comment, mentions, open_issues, open_pull_requests, run
 
 GRACE_DAYS = int(os.environ.get("GRACE_DAYS", "30"))
 RUN_INTERVAL_DAYS = int(os.environ.get("RUN_INTERVAL_DAYS", "7"))
@@ -64,10 +64,7 @@ def open_removal(entry_id, entry, notice):
 
 def main(report_file):
     report = json.loads(pathlib.Path(report_file).read_text())
-    notices = {
-        issue["title"].removeprefix(TITLE): issue
-        for issue in json.loads(gh("issue", "list", "--label", LABEL, "--state", "open", "--json", "number,title,createdAt", "--limit", "500"))
-    }
+    notices = {issue["title"].removeprefix(TITLE): issue for issue in open_issues(LABEL)}
     now = datetime.datetime.now(datetime.timezone.utc)
 
     for entry_id, problems in report.items():
@@ -88,7 +85,7 @@ def main(report_file):
                 "--label", LABEL, "--body", notice_body(entry_id, entry, problems))
             continue
 
-        age = (now - datetime.datetime.fromisoformat(notice["createdAt"].replace("Z", "+00:00"))).days
+        age = (now - datetime.datetime.fromisoformat(notice["created_at"].replace("Z", "+00:00"))).days
         if age >= GRACE_DAYS:
             if not open_pull_requests(branch):
                 print(f"open removal for {entry_id}")

@@ -8,10 +8,9 @@ failing after CLOSE_DAYS, and was warned, is closed. The clock starts at the las
 check, so editing the request or commenting `/check` restarts it.
 """
 import datetime
-import json
 import os
 
-from gh import find_comment, gh, run
+from gh import find_comment, open_issues, run
 
 WARN_DAYS = int(os.environ.get("WARN_DAYS", "5"))
 CLOSE_DAYS = int(os.environ.get("CLOSE_DAYS", "7"))
@@ -25,9 +24,7 @@ def when(timestamp):
 
 def main():
     now = datetime.datetime.now(datetime.timezone.utc)
-    requests = json.loads(gh("issue", "list", "--label", "listing-request", "--label", "needs-changes",
-                             "--state", "open", "--json", "number", "--limit", "500"))
-    for request in requests:
+    for request in open_issues("listing-request", "needs-changes"):
         number = str(request["number"])
         result = find_comment(number, CHECK)
         if not result:

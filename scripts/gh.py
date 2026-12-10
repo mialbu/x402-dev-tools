@@ -24,6 +24,13 @@ def comments(issue):
     return json.loads(gh("api", f"repos/{repo()}/issues/{issue}/comments?per_page=100"))
 
 
+def open_issues(*labels):
+    """Open issues that carry all the labels. Uses the REST list, which is consistent right after a write."""
+    path = f"repos/{repo()}/issues?state=open&per_page=100&labels={','.join(labels)}"
+    pages = json.loads(gh("api", "--paginate", "--slurp", path))
+    return [issue for page in pages for issue in page if "pull_request" not in issue]
+
+
 def find_comment(issue, marker):
     """The newest comment on the issue that carries the hidden marker, or None."""
     found = [c for c in comments(issue) if marker in c["body"]]
