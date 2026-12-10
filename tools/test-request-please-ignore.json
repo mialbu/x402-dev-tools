@@ -1,0 +1,24 @@
+{
+  "id": "test-request-please-ignore",
+  "name": "Test request please ignore",
+  "table": "utilities",
+  "url": "https://docs.x402.org",
+  "description": "Workflow test entry that is removed again right after the check",
+  "languages": [
+    "TypeScript"
+  ],
+  "repository": "https://github.com/x402-foundation/x402",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/x402-foundation/x402"
+    }
+  ],
+  "evidence": {
+    "path": "README.md",
+    "pattern": "x402"
+  },
+  "depends_on_vendor_service": false,
+  "request": "https://github.com/mialbu/x402-dev-tools/issues/11",
+  "requested_by": "mialbu"
+}
