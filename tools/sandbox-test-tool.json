@@ -1,0 +1,24 @@
+{
+  "id": "sandbox-test-tool",
+  "name": "Sandbox Test Tool",
+  "table": "utilities",
+  "url": "https://www.x402.org",
+  "description": "A test entry used to try the request workflow.",
+  "languages": [
+    "Go"
+  ],
+  "repository": "https://github.com/x402-foundation/x402",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/x402-foundation/x402"
+    }
+  ],
+  "evidence": {
+    "path": "go/types.go",
+    "pattern": "X402Version int"
+  },
+  "depends_on_vendor_service": false,
+  "request": "https://github.com/mialbu/x402-dev-tools/issues/35",
+  "requested_by": "mialbu"
+}
