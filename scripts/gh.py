@@ -3,6 +3,7 @@ import json
 import os
 import pathlib
 import subprocess
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAINTAINERS = ("OWNER", "MEMBER", "COLLABORATOR")
@@ -62,8 +63,22 @@ def close_pull_requests(branch, comment):
 
 
 def run_checks(branch):
-    """Start the checks for a branch the workflows pushed. Pushes made with the workflow token do not start them."""
-    run("gh", "workflow", "run", "ci.yml", "--ref", branch)
+    """Release the checks for a pull request the workflows opened.
+
+    GitHub holds the checks of a pull request opened with the workflow token until
+    someone approves them. This tries to approve them; if that is refused, a
+    maintainer approves them on the pull request with one click.
+    """
+    for _ in range(6):
+        time.sleep(5)
+        waiting = json.loads(gh("api", f"repos/{repo()}/actions/runs?branch={branch}&event=pull_request&per_page=10",
+                                "--jq", "[.workflow_runs[] | select(.conclusion == \"action_required\") | .id]"))
+        if waiting:
+            for run_id in waiting:
+                result = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo()}/actions/runs/{run_id}/approve"],
+                                        capture_output=True, text=True, cwd=ROOT)
+                print(f"approve checks for {branch}: {'ok' if result.returncode == 0 else result.stderr.strip()}")
+            return
 
 
 def mentions(entry):

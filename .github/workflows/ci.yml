@@ -1,14 +1,12 @@
 name: Check listings
 
-# Runs for pull requests and for pushes to main. The workflows start it by hand
-# for the branches they push themselves, because a push made with the workflow
-# token does not start it.
+# Runs for pull requests and for pushes to main. For a pull request opened by
+# the workflows themselves, GitHub holds the run until it is approved.
 
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,23 +27,18 @@ jobs:
   # is judged by. The workflow file itself is the branch's own; changes to it are
   # visible in the pull request and need a code owner's approval.
   criteria:
-    if: github.event_name != 'push'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      EVENT: ${{ github.event_name }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
       - name: Check changed listings against the criteria
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            base=$(git rev-parse HEAD^1)   # the checkout is the merge of the pull request into its base
-          else
-            base=$(git merge-base origin/main HEAD)
-          fi
+          base=$(git rev-parse HEAD^1)   # the checkout is the merge of the pull request into its base
           git worktree add --quiet --detach "$RUNNER_TEMP/base" "$base"
           if [ ! -d "$RUNNER_TEMP/base/tools" ]; then
             echo "Initial import: the listings are checked by the scheduled run."
