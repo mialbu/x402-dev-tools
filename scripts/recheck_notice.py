@@ -21,9 +21,11 @@ TITLE = re.compile(r"Listing check failed: ([a-z0-9]+(?:-[a-z0-9]+)*)")
 
 def main():
     issue = str(int(os.environ["ISSUE_NUMBER"]))
+    # Find the listing the notice is about.
     match = TITLE.fullmatch(os.environ["ISSUE_TITLE"])
     path = ROOT / "tools" / f"{match.group(1)}.json" if match else None
     entry = check.load(path) if path and path.exists() else {}
+    # Who may trigger the check.
     allowed = {name.lower() for name in [entry.get("requested_by"), *entry.get("contacts", [])] if name}
     if os.environ["COMMENTER"].lower() not in allowed and os.environ["ASSOCIATION"] not in MAINTAINERS:
         return
@@ -31,6 +33,7 @@ def main():
         run("gh", "issue", "comment", issue, "--body", "This notice does not belong to a current listing.")
         return
 
+    # Check the one listing, with the network checks, against all the others.
     listed = [check.load(p) for p in sorted((ROOT / "tools").glob("*.json"))]
     problems = check.check_entry(path, entry, [e for e in listed if e.get("id") and e.get("name")], True)
 

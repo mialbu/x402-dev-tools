@@ -12,14 +12,17 @@ BOT = os.environ.get("BOT_LOGIN", "github-actions[bot]")
 
 
 def gh(*args):
+    """Run a `gh` command and return what it printed. Raises if the command fails."""
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=True, cwd=ROOT).stdout
 
 
 def run(*command):
+    """Run a command in the repository, with its output going to the workflow log. Raises if it fails."""
     subprocess.run(command, check=True, cwd=ROOT)
 
 
 def repo():
+    """This repository as `owner/name`."""
     return os.environ.get("GH_REPO") or os.environ["GITHUB_REPOSITORY"]
 
 
@@ -58,11 +61,13 @@ def open_pull_requests(branch):
 
 
 def close_pull_requests(branch, comment):
+    """Close the workflows' pull request for the branch, if there is one, and delete the branch."""
     for number in open_pull_requests(branch):
         run("gh", "pr", "close", str(number), "--delete-branch", "--comment", comment)
 
 
 def head_commit():
+    """The commit that is checked out, which is the one a script just pushed."""
     return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
 
 
@@ -98,11 +103,28 @@ def run_checks(branch, commit):
             return
 
 
-def last_closed_by(issue):
-    """Who closed the issue most recently, or None if it was never closed."""
-    closers = gh("api", "--paginate", f"repos/{repo()}/issues/{issue}/events?per_page=100",
-                 "--jq", '.[] | select(.event == "closed") | .actor.login').split()
-    return closers[-1] if closers else None
+def is_declined(events, author):
+    """Whether a maintainer closed the request and no maintainer has reopened it since.
+
+    `events` are the issue's close and reopen events, oldest first, as (event, actor) pairs.
+    A close by the workflows or by the author is not a decision about the request, so it
+    changes nothing: in particular, the workflows closing a declined request again, or
+    the author closing and reopening it, does not lift the maintainer's decision.
+    Anyone other than the author who can close or reopen an issue is a maintainer.
+    """
+    declined = False
+    for event, actor in events:
+        if actor in (BOT, author):
+            continue
+        declined = event == "closed"
+    return declined
+
+
+def declined_by_maintainer(issue, author):
+    """Read the issue's history from GitHub and apply `is_declined`."""
+    lines = gh("api", "--paginate", f"repos/{repo()}/issues/{issue}/events?per_page=100", "--jq",
+               '.[] | select(.event == "closed" or .event == "reopened") | [.event, .actor.login // ""] | @tsv').splitlines()
+    return is_declined([tuple(line.split("\t")) for line in lines if line], author)
 
 
 def mentions(entry):

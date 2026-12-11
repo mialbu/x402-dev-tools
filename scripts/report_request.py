@@ -2,7 +2,7 @@
 """Comment the result of a listing request and, if it passed, open the pull request that adds the entry.
 
 Usage: report_request.py ENTRY_FILE RESULT_FILE
-Reads ISSUE_NUMBER, ISSUE_URL, ISSUE_STATE and PASSED from the environment and uses the `gh` and `git` CLIs.
+Reads ISSUE_NUMBER, ISSUE_STATE and PASSED from the environment and uses the `gh` and `git` CLIs.
 """
 import datetime
 import json
@@ -19,6 +19,7 @@ RETRY = "To run the check again, edit the issue, or comment `/check` if you fixe
 
 def main(entry_file, result_file):
     entry = json.loads(pathlib.Path(entry_file).read_text())
+    # check.py prints one line per finding, as `<id>: [<criterion>] <message>`.
     findings = [line.split(": ", 1)[1] for line in pathlib.Path(result_file).read_text().splitlines() if ": [" in line]
     issue = str(int(os.environ["ISSUE_NUMBER"]))
     passed = os.environ["PASSED"] == "true"
@@ -31,19 +32,16 @@ def main(entry_file, result_file):
         # The time makes every check visible and restarts the clock for stale requests.
         upsert_comment(issue, MARKER, f"{body}\n\n_Last checked: {checked}._")
 
-    if entry.get("id") and target.exists() and json.loads(target.read_text()).get("request") == os.environ["ISSUE_URL"]:
-        comment(f"This request is already listed. To change the listing, open a pull request that edits `tools/{entry['id']}.json`.")
-        run("gh", "issue", "close", issue)
-        return
-
     if not passed and (not findings or any(finding.startswith("[check-error]") for finding in findings)):
         # The check failed to run, which says nothing about the request. Leave the labels as they are.
         comment(f"The check could not be completed, so this says nothing about your request yet. {RETRY}")
         return
 
+    # guard_request.py has already made sure that a closed request may come back.
     if os.environ.get("ISSUE_STATE") == "closed":
         run("gh", "issue", "reopen", issue)
 
+    # Failed: say why, and withdraw the pull request of an earlier, passing version.
     if not passed:
         problems = "\n".join(f"- {finding}" for finding in findings)
         comment(
@@ -54,6 +52,7 @@ def main(entry_file, result_file):
         close_pull_requests(branch, "The request no longer meets the listing criteria.")
         return
 
+    # Passed: put the entry on the request's branch and open the pull request, or update the existing one.
     # The id is reduced to [a-z0-9-] by parse_issue.py, so it is safe as a file name.
     target.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n")
     run("git", "config", "user.name", "github-actions[bot]")
@@ -65,7 +64,7 @@ def main(entry_file, result_file):
     if not open_pull_requests(branch):
         run("gh", "pr", "create", "--head", branch, "--title", f"Add listing requested in #{issue}",
             "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
-    run_checks(branch, head_commit())
+    run_checks(branch, head_commit())    # GitHub holds the checks of a pull request opened by a workflow
     # Only now is it true that a pull request exists.
     comment(f"This request meets the {CRITERIA}. A pull request that adds the entry has been opened for a maintainer to merge.")
     run("gh", "issue", "edit", issue, "--add-label", "meets-criteria", "--remove-label", "needs-changes")

@@ -30,6 +30,7 @@ NOTIFY = os.environ.get("NOTIFY") == "true"
 
 
 def act(description, *command):
+    """Print what is done and do it, or only print it while notifications are switched off."""
     print(description)
     if NOTIFY:
         run(*command)
@@ -51,6 +52,7 @@ def notice_body(entry_id, entry, problems):
 
 
 def remind(entry_id, entry, notice):
+    """Comment on the notice one scheduled run before the removal is due."""
     people = mentions(entry)
     act(f"remind about {entry_id}", "gh", "issue", "comment", str(notice["number"]), "--body",
         f"{REMINDER}\n{people + ': ' if people else ''}this listing still does not meet the criteria. "
@@ -59,6 +61,7 @@ def remind(entry_id, entry, notice):
 
 
 def open_removal(entry_id, entry, notice):
+    """Open the pull request that deletes the entry. A maintainer still has to merge it."""
     branch = f"remove/{entry_id}"
     people = mentions(entry)
     for command in (
@@ -75,10 +78,12 @@ def open_removal(entry_id, entry, notice):
 
 
 def follow_up(entry_id, problems, notice, now):
+    """Take the next step for one listing. `notice` is its open notice issue, or None."""
     branch = f"remove/{entry_id}"
     if any(p["criterion"] == "check-error" for p in problems):
         print(f"skip {entry_id}: the check could not be completed")
         return
+    # Passing: close the notice and withdraw a pending removal.
     if not problems:
         if notice:
             act(f"close notice for {entry_id}", "gh", "issue", "close", str(notice["number"]), "--comment", RESOLVED)
@@ -88,12 +93,15 @@ def follow_up(entry_id, problems, notice, now):
                     close_pull_requests(branch, RESOLVED)
         return
 
+    # Failing for the first time: open the notice. That starts the grace period.
     entry = json.loads((ROOT / "tools" / f"{entry_id}.json").read_text())
     if not notice:
         act(f"open notice for {entry_id}", "gh", "issue", "create", "--title", f"{TITLE}{entry_id}",
             "--label", LABEL, "--body", notice_body(entry_id, entry, problems))
         return
 
+    # Failing with a notice: nothing until the last run before the removal is due, then the
+    # reminder, then at the following run the removal.
     age = (now - datetime.datetime.fromisoformat(notice["created_at"].replace("Z", "+00:00"))).days
     reminded = find_comment(notice["number"], REMINDER) is not None
     if age + RUN_INTERVAL_DAYS < GRACE_DAYS:
@@ -109,6 +117,7 @@ def follow_up(entry_id, problems, notice, now):
 
 def main(report_file):
     report = json.loads(pathlib.Path(report_file).read_text())
+    # Notices are found by their title, which ends with the listing's id.
     notices = {issue["title"].removeprefix(TITLE): issue for issue in open_issues(LABEL)}
     now = datetime.datetime.now(datetime.timezone.utc)
     failed = False
@@ -120,6 +129,7 @@ def main(report_file):
             failed = True
             print(f"error for {entry_id}: {error}")
 
+    # A notice whose listing was removed in the meantime has nothing left to track.
     for entry_id, notice in notices.items():
         if entry_id not in report and not (ROOT / "tools" / f"{entry_id}.json").exists():
             act(f"close notice for removed listing {entry_id}", "gh", "issue", "close", str(notice["number"]),

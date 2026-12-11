@@ -22,6 +22,7 @@ TABLES = {
 
 
 def load():
+    """Every listing in tools/."""
     return [json.loads(p.read_text()) for p in sorted((ROOT / "tools").glob("*.json"))]
 
 
@@ -31,6 +32,7 @@ def text(value):
 
 
 def row(tool):
+    """One table row. Facilitators have two columns, every other table four."""
     name = f"[{text(tool['name'])}]({tool['url']})"
     if tool["table"] == "facilitators":
         return f"| {name} | {tool['description']} |"
@@ -39,6 +41,7 @@ def row(tool):
 
 
 def table(key, tools):
+    """The Markdown table for one table key, sorted by name."""
     rows = sorted((t for t in tools if t["table"] == key), key=lambda t: t["name"].lower())
     if key == "facilitators":
         header = "| Name | Description |\n| ---- | ----------- |"
@@ -48,10 +51,12 @@ def table(key, tools):
 
 
 def render(tools):
+    """All tables, each under its heading."""
     return "\n\n".join(f"## {title}\n\n{table(key, tools)}" for key, title in TABLES.items())
 
 
 def write_pages(out_dir, tools):
+    """Copy the pages in templates/ to out_dir, replacing each `{{table:<key>}}` marker with its table."""
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for template in sorted((ROOT / "templates").glob("*.md")):
@@ -60,12 +65,14 @@ def write_pages(out_dir, tools):
 
 
 def normalise(line):
+    """A table row with spacing and link separators evened out, so rows can be compared as text."""
     cells = [c.strip() for c in line.strip().strip("|").split("|")]
     cells = [re.sub(r"\s*[·,]\s*(?=\[)", " · ", c) for c in cells]
     return " | ".join(cells)
 
 
 def check(docs_dir, tools):
+    """Compare the generated rows with the rows in the docs pages. Used once, to verify the migration."""
     current = set()
     for page in ("third-party-sdks.md", "third-party-extensions.md", "facilitators.md"):
         for line in (pathlib.Path(docs_dir) / page).read_text().splitlines():

@@ -18,6 +18,7 @@ TABLES = {
 
 
 def sections(body):
+    """The form's answers by field label. GitHub renders each field as `### Label` followed by the answer."""
     parts = re.split(r"^### (.+)$", body, flags=re.MULTILINE)
     found = {}
     for heading, value in zip(parts[1::2], parts[2::2]):
@@ -27,10 +28,12 @@ def sections(body):
 
 
 def items(value):
+    """A list from an answer that separates its items by commas or line breaks."""
     return [item.strip() for item in re.split(r"[,\n]", value) if item.strip()]
 
 
 def parse(body, request_url, requester):
+    """Build the entry. Nothing is validated here; check.py judges the result."""
     fields = sections(body)
     name = fields.get("Name", "")
     entry = {

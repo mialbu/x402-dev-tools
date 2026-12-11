@@ -44,14 +44,11 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      # A request that a maintainer closed is not checked again.
+      # A request that is already listed, or that a maintainer closed, is not checked again.
       - name: Decide whether to check
         id: guard
         env:
-          EVENT_ACTION: ${{ github.event.action }}
-          SENDER: ${{ github.event.sender.login }}
           AUTHOR: ${{ github.event.issue.user.login }}
-          AUTHOR_ASSOCIATION: ${{ github.event.issue.author_association }}
         run: python3 scripts/guard_request.py >> "$GITHUB_OUTPUT"
 
       - name: Read the request

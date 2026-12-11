@@ -19,6 +19,7 @@ WARNING = "<!-- closing-soon -->"
 
 
 def when(timestamp):
+    """A GitHub timestamp as a datetime."""
     return datetime.datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
 
 
@@ -29,8 +30,10 @@ def main():
         result = find_comment(number, CHECK)
         if not result:
             continue
+        # The result comment is updated in place at every check, so its time is the last check.
         checked = when(result["updated_at"])
         warning = find_comment(number, WARNING)
+        # A warning from before the last check belongs to an earlier round and does not count.
         warned = warning is not None and when(warning["created_at"]) > checked
         failing_for = (now - checked).days
         if warned and failing_for >= CLOSE_DAYS:
