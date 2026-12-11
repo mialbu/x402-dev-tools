@@ -2,7 +2,8 @@
 """Comment the result of a listing request and, if it passed, open the pull request that adds the entry.
 
 Usage: report_request.py ENTRY_FILE RESULT_FILE
-Reads ISSUE_NUMBER, ISSUE_STATE and PASSED from the environment and uses the `gh` and `git` CLIs.
+RESULT_FILE is the report that `check.py --json` wrote for the request.
+Reads ISSUE_NUMBER and ISSUE_STATE from the environment and uses the `gh` and `git` CLIs.
 """
 import datetime
 import json
@@ -17,12 +18,20 @@ CRITERIA = "[listing criteria](../blob/main/CRITERIA.md)"
 RETRY = "To run the check again, edit the issue, or comment `/check` if you fixed something outside of it."
 
 
+def read_findings(result_file):
+    """The findings for the request, or None if the check did not get as far as writing its report."""
+    try:
+        report = json.loads(pathlib.Path(result_file).read_text())
+        (findings,) = report.values()    # the report holds exactly one entry: the request
+        return findings
+    except (OSError, ValueError):
+        return None
+
+
 def main(entry_file, result_file):
     entry = json.loads(pathlib.Path(entry_file).read_text())
-    # check.py prints one line per finding, as `<id>: [<criterion>] <message>`.
-    findings = [line.split(": ", 1)[1] for line in pathlib.Path(result_file).read_text().splitlines() if ": [" in line]
+    findings = read_findings(result_file)
     issue = str(int(os.environ["ISSUE_NUMBER"]))
-    passed = os.environ["PASSED"] == "true"
     # One branch per request, so an edited request updates or withdraws its own pull request.
     branch = f"listing/request-{issue}"
     target = ROOT / "tools" / f"{entry.get('id')}.json"
@@ -32,7 +41,7 @@ def main(entry_file, result_file):
         # The time makes every check visible and restarts the clock for stale requests.
         upsert_comment(issue, MARKER, f"{body}\n\n_Last checked: {checked}._")
 
-    if not passed and (not findings or any(finding.startswith("[check-error]") for finding in findings)):
+    if findings is None or any(finding["criterion"] == "check-error" for finding in findings):
         # The check failed to run, which says nothing about the request. Leave the labels as they are.
         comment(f"The check could not be completed, so this says nothing about your request yet. {RETRY}")
         return
@@ -42,8 +51,8 @@ def main(entry_file, result_file):
         run("gh", "issue", "reopen", issue)
 
     # Failed: say why, and withdraw the pull request of an earlier, passing version.
-    if not passed:
-        problems = "\n".join(f"- {finding}" for finding in findings)
+    if findings:
+        problems = "\n".join(f"- **{finding['criterion']}**: {finding['message']}" for finding in findings)
         comment(
             f"This request does not meet the {CRITERIA} yet:\n\n{problems}\n\n{RETRY} "
             "A request that has not passed for 7 days is closed; commenting `/check` on it runs the check again."

@@ -21,7 +21,7 @@ An issue in this repository names the failed criterion and mentions the requeste
 
 ## Declining a request
 
-A maintainer declines a request by closing its issue. A request closed by a maintainer is not checked again, and `/check` does not reopen it.
+A maintainer declines a request by closing its issue. A request closed by a maintainer is not checked again, and `/check` does not reopen it. It stays declined until a maintainer reopens it.
 
 ## Updating or removing a listing
 

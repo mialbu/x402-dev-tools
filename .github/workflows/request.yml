@@ -59,19 +59,12 @@ jobs:
 
       - name: Check the request against the criteria
         if: steps.guard.outputs.proceed == 'true'
-        id: check
-        run: |
-          if python3 scripts/check.py --live "$RUNNER_TEMP/entry.json" > "$RUNNER_TEMP/result.txt"; then
-            echo "passed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "passed=false" >> "$GITHUB_OUTPUT"
-          fi
+        # The exit code says whether the request passed; the report step reads that from the result file.
+        run: python3 scripts/check.py --live --json "$RUNNER_TEMP/result.json" --request "$RUNNER_TEMP/entry.json" || true
 
       - name: Report the result
         if: steps.guard.outputs.proceed == 'true'
-        env:
-          PASSED: ${{ steps.check.outputs.passed }}
-        run: python3 scripts/report_request.py "$RUNNER_TEMP/entry.json" "$RUNNER_TEMP/result.txt"
+        run: python3 scripts/report_request.py "$RUNNER_TEMP/entry.json" "$RUNNER_TEMP/result.json"
 
   notice:
     if: >-

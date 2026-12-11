@@ -35,7 +35,7 @@ def main():
 
     # Check the one listing, with the network checks, against all the others.
     listed = [check.load(p) for p in sorted((ROOT / "tools").glob("*.json"))]
-    problems = check.check_entry(path, entry, [e for e in listed if e.get("id") and e.get("name")], True)
+    problems = check.check_entry(path, entry, [e for e in listed if e.get("id") and e.get("name")], run_live=True)
 
     if any(criterion == "check-error" for criterion, _ in problems):
         run("gh", "issue", "comment", issue, "--body", "The check could not be completed. Comment `/check` to try again.")

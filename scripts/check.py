@@ -4,7 +4,8 @@
 Usage:
   check.py                      structural checks on every file in tools/
   check.py --live               also run the network checks
-  check.py --live FILE...       check only the given entry files
+  check.py --live FILE...       check only the given listings (files in tools/)
+  check.py --live --request FILE  check a request: an entry that is not a listing yet
   check.py --json REPORT ...    also write the results as JSON
   check.py --format-only        exit 1 only for malformed or duplicate entries
 
@@ -346,12 +347,13 @@ def live(entry):
 
 # --- Running the checks ---------------------------------------------------------------------
 
-def check_entry(path, entry, listed, run_live):
-    """All findings for one entry. A failure of the check itself becomes a `check-error` finding."""
+def check_entry(path, entry, listed, run_live, is_listing=True):
+    """All findings for one entry. A failure of the check itself becomes a `check-error` finding.
+
+    `is_listing` says what the entry is: a listing (a file in tools/) may update its own
+    entry, while a request must not reuse the id of an existing listing.
+    """
     try:
-        # A file in tools/ is a listing and may update its own entry. Anything else is a
-        # request, which must not reuse the id of an existing listing.
-        is_listing = path.parent.name == "tools"
         others = [e for e in listed if not (is_listing and e.get("id") == entry.get("id"))]
         # `migrated` only counts if the listing on record carries it, so a new entry cannot claim it.
         on_record = next((e for e in listed if e.get("id") == entry.get("id")), {})
@@ -379,6 +381,7 @@ def load(path):
 
 def main(argv):
     run_live = "--live" in argv
+    is_listing = "--request" not in argv
     report_path = argv[argv.index("--json") + 1] if "--json" in argv else None
     files = [pathlib.Path(a) for a in argv if a.endswith(".json") and a != report_path]
 
@@ -393,7 +396,7 @@ def main(argv):
         if time.monotonic() - started > RUN_SECONDS:
             problems = [("check-error", "the run ran out of time before this listing was checked")]
         else:
-            problems = check_entry(path, entry, known, run_live)
+            problems = check_entry(path, entry, known, run_live, is_listing)
         entry_id = entry["id"] if isinstance(entry.get("id"), str) else path.stem
         report[entry_id] = [{"criterion": c, "message": m} for c, m in problems]
 

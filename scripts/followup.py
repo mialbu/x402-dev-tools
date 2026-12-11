@@ -64,17 +64,23 @@ def open_removal(entry_id, entry, notice):
     """Open the pull request that deletes the entry. A maintainer still has to merge it."""
     branch = f"remove/{entry_id}"
     people = mentions(entry)
-    for command in (
-        ["git", "checkout", "-B", branch, "origin/main"],
-        ["git", "rm", "-q", f"tools/{entry_id}.json"],
-        ["git", "-c", "user.name=github-actions[bot]", "-c",
-         "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-q", "-m", f"Remove {entry_id}"],
-        ["git", "push", "--force", "origin", branch],
-        ["gh", "pr", "create", "--head", branch, "--title", f"Remove {entry_id}",
-         "--body", f"The listing has not met the criteria for {GRACE_DAYS} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}."],
-    ):
-        run(*command)
-    run_checks(branch, head_commit())
+    start = head_commit()
+    try:
+        for command in (
+            ["git", "checkout", "-B", branch, "origin/main"],
+            ["git", "rm", "-q", f"tools/{entry_id}.json"],
+            ["git", "-c", "user.name=github-actions[bot]", "-c",
+             "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-q", "-m", f"Remove {entry_id}"],
+            ["git", "push", "--force", "origin", branch],
+            ["gh", "pr", "create", "--head", branch, "--title", f"Remove {entry_id}",
+             "--body", f"The listing has not met the criteria for {GRACE_DAYS} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}."],
+        ):
+            run(*command)
+        run_checks(branch, head_commit())
+    finally:
+        # Back to where the run started, also after a failure, so the next listing is not
+        # handled from the removal branch or with this entry's file missing.
+        run("git", "checkout", "-q", "--force", "--detach", start)
 
 
 def follow_up(entry_id, problems, notice, now):
