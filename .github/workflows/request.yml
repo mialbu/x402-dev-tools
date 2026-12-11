@@ -1,7 +1,8 @@
 name: Listing request
 
 # Checks a listing request when its form is submitted, edited or reopened, or when
-# the requester comments `/check`. A `/check` on a notice re-checks that listing.
+# the requester comments `/check`, also on a request that was closed. A `/check`
+# on a notice re-checks that listing.
 #
 # Issue and comment text is untrusted: it reaches the scripts only through
 # environment variables and files, never as part of a command.
@@ -13,29 +14,31 @@ on:
     types: [created]
 
 permissions:
+  actions: write
   contents: write
   issues: write
   pull-requests: write
 
-concurrency:
-  group: request-${{ github.event.issue.number }}
-  cancel-in-progress: true
-
 jobs:
   request:
     if: >-
-      github.event.issue.state == 'open' &&
       !github.event.issue.pull_request &&
       contains(github.event.issue.labels.*.name, 'listing-request') &&
-      (github.event_name == 'issues' ||
-        (startsWith(github.event.comment.body, '/check') &&
+      ((github.event_name == 'issues' && github.event.issue.state == 'open') ||
+        (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/check') &&
           (github.event.comment.user.login == github.event.issue.user.login ||
             contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))))
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # At job level, so a comment that starts no check cannot cancel one that is running.
+    concurrency:
+      group: request-${{ github.event.issue.number }}
+      cancel-in-progress: true
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ISSUE_NUMBER: ${{ github.event.issue.number }}
       ISSUE_URL: ${{ github.event.issue.html_url }}
+      ISSUE_STATE: ${{ github.event.issue.state }}
       ISSUE_BODY: ${{ github.event.issue.body }}
       REQUESTER: ${{ github.event.issue.user.login }}
     steps:
@@ -68,6 +71,10 @@ jobs:
       contains(github.event.issue.labels.*.name, 'listing-check-failed') &&
       startsWith(github.event.comment.body, '/check')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: notice-${{ github.event.issue.number }}
+      cancel-in-progress: true
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ISSUE_NUMBER: ${{ github.event.issue.number }}

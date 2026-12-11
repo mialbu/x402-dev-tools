@@ -36,7 +36,8 @@ def parse(body, request_url, requester):
     entry = {
         "id": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
         "name": name,
-        "table": TABLES.get(fields.get("Table", ""), "facilitators"),
+        # The facilitator form has no Table field. An unknown value stays unknown and fails the check.
+        "table": "facilitators" if "URL of /supported" in fields else TABLES.get(fields.get("Table", ""), ""),
         "url": fields.get("Website or documentation", ""),
         "description": fields.get("Description", ""),
     }
@@ -47,7 +48,10 @@ def parse(body, request_url, requester):
         entry["languages"] = items(fields.get("Languages", ""))
         entry["repository"] = fields.get("Repository", "").rstrip("/")
         links = [{"label": "GitHub", "url": entry["repository"]}]
-        for line in items(fields.get("Other links", "")):
+        for line in fields.get("Other links", "").splitlines():
+            if not line.strip():
+                continue
+            # One link per line, as `Label: URL`. A bare URL gets a generic label.
             label, _, url = line.partition(":")
             if url.strip().startswith("//"):
                 label, url = "Link", line

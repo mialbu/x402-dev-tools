@@ -37,7 +37,7 @@ def main():
             print(f"close request {number}")
             run("gh", "issue", "close", number, "--reason", "not planned", "--comment",
                 f"Closing because this request has not met the listing criteria for {CLOSE_DAYS} days. "
-                "Reopen it at any time; that runs the check again.")
+                "Comment `/check` at any time; that reopens it and runs the check again.")
         elif not warned and failing_for >= WARN_DAYS:
             print(f"warn request {number}")
             run("gh", "issue", "comment", number, "--body",

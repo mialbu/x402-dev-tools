@@ -5,7 +5,7 @@ The source of the third-party SDKs, extensions, utilities and facilitators liste
 ## How it works
 
 1. **Request.** Open a [listing request](../../issues/new/choose). There is one form for tools and one for facilitators.
-2. **Check.** A workflow checks the request against the [listing criteria](CRITERIA.md) and comments with the result. To run it again, edit the issue, or comment `/check` if you fixed something outside of it. A request that has not passed for 7 days is closed; reopening it runs the check again.
+2. **Check.** A workflow checks the request against the [listing criteria](CRITERIA.md) and comments with the result. To run it again, edit the issue, or comment `/check` if you fixed something outside of it. A request that has not passed for 7 days is closed; commenting `/check` on it reopens it and runs the check again.
 3. **Listed.** When the request passes, the workflow opens a pull request that adds the entry. A maintainer of this repository merges it.
 4. **Kept current.** Every week the same checks run on all listings.
 
