@@ -25,11 +25,16 @@ def load():
     return [json.loads(p.read_text()) for p in sorted((ROOT / "tools").glob("*.json"))]
 
 
+def text(value):
+    """Link text with brackets escaped, so it cannot close the link it sits in."""
+    return value.replace("[", "\\[").replace("]", "\\]")
+
+
 def row(tool):
-    name = f"[{tool['name']}]({tool['url']})"
+    name = f"[{text(tool['name'])}]({tool['url']})"
     if tool["table"] == "facilitators":
         return f"| {name} | {tool['description']} |"
-    links = " · ".join(f"[{link['label']}]({link['url']})" for link in tool["links"])
+    links = " · ".join(f"[{text(link['label'])}]({link['url']})" for link in tool["links"])
     return f"| {name} | {tool['description']} | {', '.join(tool['languages'])} | {links} |"
 
 

@@ -19,6 +19,10 @@ An issue in this repository names the failed criterion and mentions the requeste
 - If the listing itself has to change, update it as described below.
 - Then comment `/check` on the issue. It closes as soon as the listing passes.
 
+## Declining a request
+
+A maintainer declines a request by closing its issue. A request closed by a maintainer is not checked again, and `/check` does not reopen it.
+
 ## Updating or removing a listing
 
 A listing is one file in `tools/`. To change it, open a pull request that edits that file; to remove it, one that deletes it. The same checks run on the pull request.

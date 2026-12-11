@@ -32,18 +32,21 @@ OSI_LICENSES = {
     "Unlicense", "UPL-1.0", "Zlib",
 }
 CURRENCY = r"(?:USD|USDC|USDT|EUR)"
-PRICE = re.compile(rf"[$€£]\s?\d|(?<![\w.-])\d+(?:\.\d+)?\s?{CURRENCY}\b|\b{CURRENCY}\s?\d")
+PRICE = re.compile(rf"[$€£]\s?\d|(?<![\w.-])\d{{1,3}}(?:\.\d+)?\s?{CURRENCY}\b|\b{CURRENCY}\s?\d")
 GITHUB_REPO = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?")
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 USERNAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
 URL = re.compile(r"https://[A-Za-z0-9._~:/?#@!$&'*+,;=%-]+")
-EVIDENCE_PATH = re.compile(r"[A-Za-z0-9._@+-]+(?:/[A-Za-z0-9._@+-]+)*")
+# Evidence has to be code, not a document that merely mentions x402.
+PROSE = (".md", ".mdx", ".txt", ".rst")
 REGISTRY_API = re.compile(r"^https://www\.npmjs\.com/package/(.+?)/?$")
 # Characters that would break a Markdown table cell or inject markup into a rendered page.
 UNSAFE_TEXT = re.compile(r"[|<>{}\r\n]")
 MAX_NAME, MAX_DESCRIPTION, MAX_LINKS, MAX_PATTERN = 60, 400, 6, 200
 MIN_PATTERN = 6
 MAX_BODY = 2_000_000
+REQUEST_SECONDS = 30
+RUN_SECONDS = int(os.environ.get("RUN_SECONDS", "2400"))
 
 
 class CheckError(Exception):
@@ -56,16 +59,28 @@ def http(url, token=None, accept="text/html,application/json;q=0.9,*/*;q=0.8"):
     if token:
         headers["Authorization"] = f"Bearer {token}"
     status = 0
+    deadline = time.monotonic() + REQUEST_SECONDS
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=15) as response:
-                return response.status, response.read(MAX_BODY)
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10) as response:
+                body = b""
+                # Read in pieces, so a response that trickles in cannot hold the run past the deadline.
+                while len(body) < MAX_BODY:
+                    if time.monotonic() > deadline:
+                        return 0, b""
+                    piece = response.read1(65536)
+                    if not piece:
+                        break
+                    body += piece
+                return response.status, body
         except urllib.error.HTTPError as error:
             status = error.code
             if status < 500 and status != 429:
                 return status, b""
         except Exception:  # noqa: BLE001 - a malformed URL or a network failure must not stop the run
             status = 0
+        if time.monotonic() + 2 * (attempt + 1) > deadline:
+            break
         time.sleep(2 * (attempt + 1))
     return status, b""
 
@@ -91,6 +106,16 @@ def text_problem(value, limit):
     return not isinstance(value, str) or not value.strip() or len(value) > limit or UNSAFE_TEXT.search(value)
 
 
+def evidence_path_ok(path):
+    """A path inside the repository that points at code. It is URL-quoted before use."""
+    if not isinstance(path, str) or not 0 < len(path) <= 300 or path.startswith("/") or "\\" in path:
+        return False
+    if any(ord(char) < 32 or ord(char) == 127 for char in path):
+        return False
+    segments = path.split("/")
+    return "" not in segments and ".." not in segments and not path.lower().endswith(PROSE)
+
+
 def structural(entry, path, others, legacy):
     """Checks that need no network.
 
@@ -104,8 +129,8 @@ def structural(entry, path, others, legacy):
         problems.append((criterion, message))
 
     for field in ("id", "name", "table", "url", "description"):
-        if not entry.get(field):
-            fail("format", f"missing `{field}`")
+        if not isinstance(entry.get(field), str) or not entry[field]:
+            fail("format", f"`{field}` is missing or not text")
     if problems:
         return problems
     if not isinstance(entry["id"], str) or not ID.fullmatch(entry["id"]) or (path and path.stem != entry["id"]):
@@ -113,19 +138,21 @@ def structural(entry, path, others, legacy):
     if entry["table"] not in TABLES:
         fail("format", f"`table` must be one of {', '.join(TABLES)}")
         return problems
-    if text_problem(entry["name"], MAX_NAME):
-        fail("format", f"the name is one line of at most {MAX_NAME} characters without `|`, `<`, `>`, `{{` or `}}`")
-    if text_problem(entry["description"], MAX_DESCRIPTION):
-        fail("format", f"the description is one line of at most {MAX_DESCRIPTION} characters without `|`, `<`, `>`, `{{` or `}}`")
+    if text_problem(entry["name"], MAX_NAME) or re.search(r"[\[\]]", entry["name"]):
+        fail("format", f"the name is one line of at most {MAX_NAME} characters without `|`, `<`, `>`, `{{`, `}}`, `[` or `]`")
+    # Listings that were migrated from the docs may keep the links their descriptions already had.
+    if text_problem(entry["description"], MAX_DESCRIPTION) or ("](" in entry["description"] and not legacy):
+        fail("format", f"the description is one line of at most {MAX_DESCRIPTION} characters without links, `|`, `<`, `>`, `{{` or `}}`")
     elif PRICE.search(entry["description"]):
         fail("description", "the description is one sentence without prices")
 
     links = entry.get("links", [])
-    urls = [entry["url"], *(link.get("url") for link in links if isinstance(link, dict))]
+    urls = [entry["url"], *(link.get("url") for link in links if isinstance(link, dict))] if isinstance(links, list) else [None]
     urls += [entry[key] for key in ("repository", "supported_url", "api_docs_url") if entry.get(key)]
     if not all(isinstance(url, str) and URL.fullmatch(url) for url in urls):
         fail("format", "every link is a complete `https://` address without spaces")
-    if len(links) > MAX_LINKS or not all(isinstance(link, dict) and not text_problem(link.get("label"), 30) for link in links):
+    label_ok = lambda link: isinstance(link, dict) and not text_problem(link.get("label"), 30) and not re.search(r"[\[\]]", link["label"])
+    if not isinstance(links, list) or len(links) > MAX_LINKS or not all(label_ok(link) for link in links):
         fail("format", f"at most {MAX_LINKS} links, each with a short label")
     if any(text_problem(language, 30) for language in entry.get("languages", [])):
         fail("format", "languages are short names")
@@ -146,14 +173,14 @@ def structural(entry, path, others, legacy):
             fail("open-source", "the request confirms that the tool does not call a service operated by its vendor")
         evidence = entry.get("evidence")
         if evidence is not None or not legacy:
-            path_ok = isinstance(evidence, dict) and isinstance(evidence.get("path"), str) \
-                and EVIDENCE_PATH.fullmatch(evidence["path"]) and ".." not in evidence["path"].split("/")
+            path_ok = isinstance(evidence, dict) and evidence_path_ok(evidence.get("path"))
             pattern = evidence.get("pattern") if isinstance(evidence, dict) else None
             pattern_ok = isinstance(pattern, str) and MIN_PATTERN <= len(pattern.strip()) <= MAX_PATTERN \
                 and not re.search(r"[`\r\n]", pattern)
             if not path_ok or not pattern_ok:
-                fail("integration", "the request cites a file in the repository and a piece of its code, "
-                                    f"{MIN_PATTERN} to {MAX_PATTERN} characters on one line, that shows the x402 integration")
+                fail("integration", "the request cites a code file in the repository (not a README or other text file) "
+                                    f"and a piece of its code, {MIN_PATTERN} to {MAX_PATTERN} characters on one line, "
+                                    "that shows the x402 integration")
 
     for other in others:
         same_repo = entry.get("repository") and repository_key(entry["repository"]) == repository_key(other.get("repository"))
@@ -252,11 +279,16 @@ def main(argv):
     files = [pathlib.Path(a) for a in argv if a.endswith(".json") and a != report_path]
     listed = {p: load(p) for p in sorted((ROOT / "tools").glob("*.json"))}
     targets = {p: load(p) for p in files} if files else listed
-    known = [entry for entry in listed.values() if entry.get("id") and entry.get("name")]
+    # A malformed listing is reported for itself, but must not break the comparison for the others.
+    known = [entry for entry in listed.values() if isinstance(entry.get("id"), str) and isinstance(entry.get("name"), str)]
 
     report = {}
+    started = time.monotonic()
     for path, entry in targets.items():
-        problems = check_entry(path, entry, known, run_live)
+        if time.monotonic() - started > RUN_SECONDS:
+            problems = [("check-error", "the run ran out of time before this listing was checked")]
+        else:
+            problems = check_entry(path, entry, known, run_live)
         report[entry.get("id") or path.stem] = [{"criterion": c, "message": m} for c, m in problems]
 
     for entry_id, problems in report.items():
@@ -267,7 +299,8 @@ def main(argv):
     if report_path:
         pathlib.Path(report_path).write_text(json.dumps(report, indent=2) + "\n")
     if "--format-only" in argv:
-        return 1 if any(p["criterion"] in ("format", "one-row") for problems in report.values() for p in problems) else 0
+        blocking = ("format", "one-row", "check-error")
+        return 1 if any(p["criterion"] in blocking for problems in report.values() for p in problems) else 0
     return 1 if failed else 0
 
 

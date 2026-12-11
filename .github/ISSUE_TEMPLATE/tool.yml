@@ -71,7 +71,7 @@ body:
     id: evidence-pattern
     attributes:
       label: Text in that file that shows it
-      description: A short piece of code from that file, such as the SDK hook it registers. The scheduled check looks for it again.
+      description: A piece of code from that file, at least 6 characters on one line, such as the SDK hook it registers. The scheduled check looks for it again.
       placeholder: onBeforePaymentCreation
     validations:
       required: true

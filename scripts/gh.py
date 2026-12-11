@@ -62,7 +62,23 @@ def close_pull_requests(branch, comment):
         run("gh", "pr", "close", str(number), "--delete-branch", "--comment", comment)
 
 
-def run_checks(branch):
+def head_commit():
+    return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
+
+
+def own_held_runs(runs, commit):
+    """The held runs that belong to the commit the workflows just pushed to this repository.
+
+    A branch-name filter also returns runs from forks. Approving those would release
+    a stranger's code, so the repository and the exact commit both have to match.
+    """
+    return [run["id"] for run in runs
+            if run.get("conclusion") == "action_required"
+            and run.get("head_sha") == commit
+            and (run.get("head_repository") or {}).get("full_name") == repo()]
+
+
+def run_checks(branch, commit):
     """Release the checks for a pull request the workflows opened.
 
     GitHub holds the checks of a pull request opened with the workflow token until
@@ -71,14 +87,22 @@ def run_checks(branch):
     """
     for _ in range(6):
         time.sleep(5)
-        waiting = json.loads(gh("api", f"repos/{repo()}/actions/runs?branch={branch}&event=pull_request&per_page=10",
-                                "--jq", "[.workflow_runs[] | select(.conclusion == \"action_required\") | .id]"))
+        runs = json.loads(gh("api", f"repos/{repo()}/actions/runs?branch={branch}&event=pull_request&per_page=20",
+                             "--jq", ".workflow_runs"))
+        waiting = own_held_runs(runs, commit)
         if waiting:
             for run_id in waiting:
                 result = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo()}/actions/runs/{run_id}/approve"],
                                         capture_output=True, text=True, cwd=ROOT)
                 print(f"approve checks for {branch}: {'ok' if result.returncode == 0 else result.stderr.strip()}")
             return
+
+
+def last_closed_by(issue):
+    """Who closed the issue most recently, or None if it was never closed."""
+    closers = gh("api", "--paginate", f"repos/{repo()}/issues/{issue}/events?per_page=100",
+                 "--jq", '.[] | select(.event == "closed") | .actor.login').split()
+    return closers[-1] if closers else None
 
 
 def mentions(entry):

@@ -10,7 +10,7 @@ import os
 import pathlib
 import sys
 
-from gh import ROOT, close_pull_requests, open_pull_requests, run, run_checks, upsert_comment
+from gh import ROOT, close_pull_requests, head_commit, open_pull_requests, run, run_checks, upsert_comment
 
 MARKER = "<!-- listing-check -->"
 CRITERIA = "[listing criteria](../blob/main/CRITERIA.md)"
@@ -65,7 +65,7 @@ def main(entry_file, result_file):
     if not open_pull_requests(branch):
         run("gh", "pr", "create", "--head", branch, "--title", f"Add listing requested in #{issue}",
             "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
-    run_checks(branch)
+    run_checks(branch, head_commit())
     # Only now is it true that a pull request exists.
     comment(f"This request meets the {CRITERIA}. A pull request that adds the entry has been opened for a maintainer to merge.")
     run("gh", "issue", "edit", issue, "--add-label", "meets-criteria", "--remove-label", "needs-changes")

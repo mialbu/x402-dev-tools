@@ -18,7 +18,7 @@ import os
 import pathlib
 import sys
 
-from gh import ROOT, close_pull_requests, find_comment, mentions, open_issues, open_pull_requests, run, run_checks
+from gh import ROOT, close_pull_requests, find_comment, head_commit, mentions, open_issues, open_pull_requests, run, run_checks
 
 GRACE_DAYS = int(os.environ.get("GRACE_DAYS", "30"))
 RUN_INTERVAL_DAYS = int(os.environ.get("RUN_INTERVAL_DAYS", "7"))
@@ -71,7 +71,7 @@ def open_removal(entry_id, entry, notice):
          "--body", f"The listing has not met the criteria for {GRACE_DAYS} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}."],
     ):
         run(*command)
-    run_checks(branch)
+    run_checks(branch, head_commit())
 
 
 def follow_up(entry_id, problems, notice, now):
