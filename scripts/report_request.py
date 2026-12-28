@@ -64,9 +64,13 @@ def main(entry_file, result_file):
     # Passed: put the entry on the request's branch and open the pull request, or update the existing one.
     # The id is reduced to [a-z0-9-] by parse_issue.py, so it is safe as a file name.
     content = json.dumps(entry, indent=2, ensure_ascii=False) + "\n"
-    commit = commit_file(branch, f"tools/{entry['id']}.json", content, f"Add {entry['id']}")
-    if not open_pull_requests(branch):
-        run("gh", "pr", "create", "--head", branch, "--title", f"Add listing requested in #{issue}",
+    title = f"feat: add {entry['id']}"
+    commit = commit_file(branch, f"tools/{entry['id']}.json", content, title)
+    opened = open_pull_requests(branch)
+    if opened:    # an edit can change the name
+        run("gh", "pr", "edit", str(opened[0]), "--title", title)
+    else:
+        run("gh", "pr", "create", "--head", branch, "--title", title,
             "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
     run_checks(branch, commit)    # GitHub holds the checks of a pull request opened by a workflow
     # Only now is it true that a pull request exists.

@@ -175,17 +175,17 @@ def check_text(entry, legacy):
     if not ID.fullmatch(entry["id"]):
         problems.append(("format", "`id` must be lowercase words joined by hyphens"))
     if text_problem(entry["name"], MAX_NAME) or BRACKETS.search(entry["name"]):
-        problems.append(("format", f"the name is one line of at most {MAX_NAME} characters "
+        problems.append(("format", f"the name must be one line of at most {MAX_NAME} characters "
                                    "without `|`, `<`, `>`, `{`, `}`, `[` or `]`"))
 
     description = entry["description"]
     # Listings that were migrated from the docs may keep the links their descriptions already had.
     has_link = not legacy and ("](" in description or "://" in description)
     if text_problem(description, MAX_DESCRIPTION) or has_link:
-        problems.append(("format", f"the description is one line of at most {MAX_DESCRIPTION} characters "
+        problems.append(("format", f"the description must be one line of at most {MAX_DESCRIPTION} characters "
                                    "without links, `|`, `<`, `>`, `{` or `}`"))
     elif PRICE.search(description):
-        problems.append(("description", "the description is one sentence without prices"))
+        problems.append(("description", "the description must be one sentence without prices"))
     return problems
 
 
@@ -194,30 +194,33 @@ def check_links(entry):
     problems = []
     links = entry.get("links", [])
     if not isinstance(links, list):
-        return [("format", f"at most {MAX_LINKS} links, each with a short label")]
+        return [("format", f"there can be at most {MAX_LINKS} links, each with a short label")]
 
     urls = [entry["url"]] + [link.get("url") if isinstance(link, dict) else None for link in links]
     urls += [entry[key] for key in ("repository", "supported_url", "api_docs_url") if entry.get(key)]
     if not all(isinstance(url, str) and URL.fullmatch(url) for url in urls):
-        problems.append(("format", "every link is a complete `https://` address without spaces"))
+        problems.append(("format", "every link must be a complete `https://` address without spaces"))
 
     def label_ok(link):
         label = link.get("label") if isinstance(link, dict) else None
         return not text_problem(label, MAX_LABEL) and not BRACKETS.search(label)
 
     if len(links) > MAX_LINKS or not all(label_ok(link) for link in links):
-        problems.append(("format", f"at most {MAX_LINKS} links, each with a short label"))
+        problems.append(("format", f"there can be at most {MAX_LINKS} links, each with a short label"))
     if any(text_problem(language, MAX_LABEL) for language in entry.get("languages", [])):
-        problems.append(("format", "languages are short names"))
+        problems.append(("format", "languages must be short names"))
     return problems
 
 
-def check_people(entry):
+def check_people(entry, legacy):
     """The requester and the contacts are GitHub usernames; they are mentioned in notices."""
+    # The form fills in the requester. An entry written by hand has to name one, or nobody hears about a notice.
+    if not legacy and not entry.get("requested_by"):
+        return [("format", "`requested_by` must be the GitHub username of the person requesting the listing")]
     contacts = entry.get("contacts", [])
     people = contacts + ([entry["requested_by"]] if entry.get("requested_by") else [])
     if len(contacts) > 2 or not all(isinstance(person, str) and USERNAME.fullmatch(person) for person in people):
-        return [("format", "contacts are at most two GitHub usernames")]
+        return [("format", "there can be at most two contacts, and they and the requester must be GitHub usernames")]
     return []
 
 
@@ -232,10 +235,11 @@ def check_tool_fields(entry, legacy):
     """A tool links its repository, confirms it needs no vendor service, and cites its x402 integration."""
     problems = []
     if not entry.get("repository"):
-        problems.append(("open-source", "the row links the tool's repository"))
+        problems.append(("open-source", "the listing must link the tool's repository"))
     # The confirmation cannot be verified. It has to be given explicitly, also in a hand-written entry.
     if not legacy and entry.get("depends_on_vendor_service") is not False:
-        problems.append(("open-source", "the request confirms that the tool does not call a service operated by its vendor"))
+        problems.append(("open-source", "the tool must do its job without a service operated by its vendor; to confirm that, tick the box in the form, "
+                                        "or set `depends_on_vendor_service` to `false` in a pull request"))
 
     evidence = entry.get("evidence")
     if evidence is None and legacy:
@@ -245,7 +249,7 @@ def check_tool_fields(entry, legacy):
     pattern_ok = (isinstance(pattern, str) and MIN_PATTERN <= len(pattern.strip()) <= MAX_PATTERN
                   and not re.search(r"[`\r\n]", pattern))
     if not path_ok or not pattern_ok:
-        problems.append(("integration", "the request cites a code file in the repository (not a README or other text file) "
+        problems.append(("integration", "the request must cite a code file in the repository (not a README or other text file) "
                                         f"and a piece of its code, {MIN_PATTERN} to {MAX_PATTERN} characters on one line, "
                                         "that shows the x402 integration"))
     return problems
@@ -283,7 +287,7 @@ def structural(entry, path, others, legacy):
         problems.append(("format", "`id` must match the file name"))
     problems += check_text(entry, legacy)
     problems += check_links(entry)
-    problems += check_people(entry)
+    problems += check_people(entry, legacy)
     if entry["table"] == "facilitators":
         problems += check_facilitator_fields(entry, legacy)
     else:
@@ -317,7 +321,7 @@ def check_supported(entry):
     except (ValueError, AttributeError):
         kinds = None
     if not isinstance(kinds, list):
-        return [("facilitator", "`/supported` is publicly reachable and returns a valid response")]
+        return [("facilitator", "`/supported` could not be reached publicly or did not return a valid response")]
     if not any(usable_kind(kind) for kind in kinds):
         return [("facilitator", "`/supported` lists no protocol v2 kind with a scheme and a network")]
     return []

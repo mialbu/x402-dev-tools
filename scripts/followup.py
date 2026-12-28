@@ -64,8 +64,9 @@ def open_removal(entry_id, entry, notice):
     """Open the pull request that deletes the entry. A maintainer still has to merge it."""
     branch = f"remove/{entry_id}"
     people = mentions(entry)
-    commit = commit_file(branch, f"tools/{entry_id}.json", None, f"Remove {entry_id}")
-    run("gh", "pr", "create", "--head", branch, "--title", f"Remove {entry_id}",
+    title = f"chore: remove {entry_id}"
+    commit = commit_file(branch, f"tools/{entry_id}.json", None, title)
+    run("gh", "pr", "create", "--head", branch, "--title", title,
         "--body", f"The listing has not met the criteria for {GRACE_DAYS} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}.")
     run_checks(branch, commit)
 

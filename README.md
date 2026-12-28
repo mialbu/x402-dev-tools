@@ -31,6 +31,10 @@ Members of `@x402-foundation/dev-tools` and `@x402-foundation/core` approve the 
 
 A listing is one file in `tools/`. To change it, open a pull request that edits that file; to remove it, one that deletes it. The same checks run on the pull request and show what still needs to change.
 
+Commits have to be [signed](https://docs.github.com/en/authentication/managing-commit-signature-verification), or the pull request cannot be merged. Editing the file on github.com takes care of that. Please use a title like `chore: update <name>` or `chore: remove <name>`.
+
+To add a listing, use the [form](../../issues/new/choose) instead of a pull request.
+
 If you do not maintain the tool and something in its listing is outdated or wrong, [tell the maintainers](../../issues/new?template=outdated.yml).
 
 ## Layout
