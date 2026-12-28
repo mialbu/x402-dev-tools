@@ -19,5 +19,6 @@
   ],
   "repository": "https://github.com/TKCollective/tanilo-x402-guard",
   "request": "https://github.com/x402-foundation/x402/pull/3816",
+  "requested_by": "TKCollective",
   "migrated": true
 }

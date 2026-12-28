@@ -1,4 +1,4 @@
-# awesome-x402-tools
+# community-tools
 
 The source of the third-party SDKs, extensions, utilities and facilitators listed in the [x402 documentation](https://docs.x402.org/dev-tools/overview).
 
@@ -23,9 +23,15 @@ An issue in this repository names the failed criterion and mentions the requeste
 
 A maintainer declines a request by closing its issue. A request closed by a maintainer is not checked again, and `/check` does not reopen it. It stays declined until a maintainer reopens it.
 
+## Approving a listing
+
+Members of `@x402-foundation/dev-tools` and `@x402-foundation/core` approve the pull requests that add or change listings. Nobody approves a listing they requested or for a tool they work on; another member reviews it. A member who does may lose the permission to approve listings.
+
 ## Updating or removing a listing
 
-A listing is one file in `tools/`. To change it, open a pull request that edits that file; to remove it, one that deletes it. The same checks run on the pull request.
+A listing is one file in `tools/`. To change it, open a pull request that edits that file; to remove it, one that deletes it. The same checks run on the pull request and show what still needs to change.
+
+If you do not maintain the tool and something in its listing is outdated or wrong, [tell the maintainers](../../issues/new?template=outdated.yml).
 
 ## Layout
 
@@ -40,7 +46,7 @@ A listing is one file in `tools/`. To change it, open a pull request that edits 
 
 ## Labels
 
-The workflows rely on the labels `listing-request`, `meets-criteria`, `needs-changes` and `listing-check-failed`.
+The workflows rely on the labels `listing-request`, `meets-criteria`, `needs-changes` and `listing-check-failed`. The form for outdated listings adds `listing-outdated`, which no workflow acts on.
 
 ## Running the checks locally
 

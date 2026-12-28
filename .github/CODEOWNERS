@@ -1,2 +1,6 @@
-# The dev-tools team maintains this repository.
-*   @x402-foundation/dev-tools
+# The core team owns what decides which tools are listed and how the checks run:
+# the criteria, the request forms, the workflows, the scripts and this file.
+*         @x402-foundation/core
+
+# The listings can be approved by a member of either team.
+/tools/   @x402-foundation/dev-tools @x402-foundation/core

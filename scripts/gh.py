@@ -66,13 +66,40 @@ def close_pull_requests(branch, comment):
         run("gh", "pr", "close", str(number), "--delete-branch", "--comment", comment)
 
 
-def head_commit():
-    """The commit that is checked out, which is the one a script just pushed."""
-    return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
+def git_data(method, path, payload):
+    """Write to GitHub's Git database and return the SHA of the object that was written."""
+    result = subprocess.run(["gh", "api", "-X", method, f"repos/{repo()}/git/{path}", "--input", "-"],
+                            input=json.dumps(payload), capture_output=True, text=True, cwd=ROOT)
+    if result.returncode:
+        raise RuntimeError(f"{method} git/{path}: {result.stderr.strip()}")
+    answer = json.loads(result.stdout)
+    return answer.get("sha") or answer["object"]["sha"]
+
+
+def commit_file(branch, path, content, message):
+    """Point the branch at one new commit on top of the checked-out one, and return that commit.
+
+    The commit writes the file, or deletes it if `content` is None. It is created through
+    the API because GitHub then signs it: `main` only accepts signed commits, and
+    `git commit` in a workflow has no key. Naming an author here would leave it unsigned.
+    """
+    def checked_out(revision):
+        return subprocess.run(["git", "rev-parse", revision], capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
+
+    change = {"path": path, "mode": "100644", "type": "blob"}
+    change |= {"sha": None} if content is None else {"content": content}
+    tree = git_data("POST", "trees", {"base_tree": checked_out("HEAD^{tree}"), "tree": [change]})
+    commit = git_data("POST", "commits", {"message": message, "tree": tree, "parents": [checked_out("HEAD")]})
+    ref = f"refs/heads/{branch}"
+    if any(found["ref"] == ref for found in paged(f"repos/{repo()}/git/matching-refs/heads/{branch}")):
+        git_data("PATCH", ref, {"sha": commit, "force": True})
+    else:
+        git_data("POST", "refs", {"ref": ref, "sha": commit})
+    return commit
 
 
 def own_held_runs(runs, commit):
-    """The held runs that belong to the commit the workflows just pushed to this repository.
+    """The held runs that belong to the commit the workflows just created in this repository.
 
     A branch-name filter also returns runs from forks. Approving those would release
     a stranger's code, so the repository and the exact commit both have to match.

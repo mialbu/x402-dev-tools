@@ -18,7 +18,7 @@ import os
 import pathlib
 import sys
 
-from gh import ROOT, close_pull_requests, find_comment, head_commit, mentions, open_issues, open_pull_requests, run, run_checks
+from gh import ROOT, close_pull_requests, commit_file, find_comment, mentions, open_issues, open_pull_requests, run, run_checks
 
 GRACE_DAYS = int(os.environ.get("GRACE_DAYS", "30"))
 RUN_INTERVAL_DAYS = int(os.environ.get("RUN_INTERVAL_DAYS", "7"))
@@ -64,23 +64,10 @@ def open_removal(entry_id, entry, notice):
     """Open the pull request that deletes the entry. A maintainer still has to merge it."""
     branch = f"remove/{entry_id}"
     people = mentions(entry)
-    start = head_commit()
-    try:
-        for command in (
-            ["git", "checkout", "-B", branch, "origin/main"],
-            ["git", "rm", "-q", f"tools/{entry_id}.json"],
-            ["git", "-c", "user.name=github-actions[bot]", "-c",
-             "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-q", "-m", f"Remove {entry_id}"],
-            ["git", "push", "--force", "origin", branch],
-            ["gh", "pr", "create", "--head", branch, "--title", f"Remove {entry_id}",
-             "--body", f"The listing has not met the criteria for {GRACE_DAYS} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}."],
-        ):
-            run(*command)
-        run_checks(branch, head_commit())
-    finally:
-        # Back to where the run started, also after a failure, so the next listing is not
-        # handled from the removal branch or with this entry's file missing.
-        run("git", "checkout", "-q", "--force", "--detach", start)
+    commit = commit_file(branch, f"tools/{entry_id}.json", None, f"Remove {entry_id}")
+    run("gh", "pr", "create", "--head", branch, "--title", f"Remove {entry_id}",
+        "--body", f"The listing has not met the criteria for {GRACE_DAYS} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}.")
+    run_checks(branch, commit)
 
 
 def follow_up(entry_id, problems, notice, now):

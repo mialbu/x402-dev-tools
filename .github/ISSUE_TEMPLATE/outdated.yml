@@ -1,0 +1,37 @@
+name: Outdated or wrong listing
+description: Tell the maintainers that a listed tool or facilitator is outdated, wrong or no longer available
+title: "Outdated: "
+labels: ["listing-outdated"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If you maintain the tool, open a pull request that edits its file in `tools/` instead. The checks run on the pull request and show what still needs to change.
+
+        For a bug in the x402 SDKs, open an issue in [x402-foundation/x402](https://github.com/x402-foundation/x402/issues/new/choose).
+  - type: input
+    id: listing
+    attributes:
+      label: Listing
+      description: The name shown in the docs, or the file in `tools/`.
+      placeholder: x402-rs
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is outdated or wrong
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Link
+      description: A page that shows it, if there is one.
+  - type: input
+    id: relation
+    attributes:
+      label: Your relation to the project
+      placeholder: Maintainer, employee, user, none
+    validations:
+      required: true

@@ -11,11 +11,12 @@ import os
 import pathlib
 import sys
 
-from gh import ROOT, close_pull_requests, head_commit, open_pull_requests, run, run_checks, upsert_comment
+from gh import close_pull_requests, commit_file, open_pull_requests, run, run_checks, upsert_comment
 
 MARKER = "<!-- listing-check -->"
 CRITERIA = "[listing criteria](../blob/main/CRITERIA.md)"
-RETRY = "To run the check again, edit the issue, or comment `/check` if you fixed something outside of it."
+RETRY = ("To run the check again, edit the issue, or comment `/check` if you fixed something outside of it. "
+         "The result appears here: this comment is updated after every check.")
 
 
 def read_findings(result_file):
@@ -34,7 +35,6 @@ def main(entry_file, result_file):
     issue = str(int(os.environ["ISSUE_NUMBER"]))
     # One branch per request, so an edited request updates or withdraws its own pull request.
     branch = f"listing/request-{issue}"
-    target = ROOT / "tools" / f"{entry.get('id')}.json"
     checked = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     def comment(body):
@@ -63,17 +63,12 @@ def main(entry_file, result_file):
 
     # Passed: put the entry on the request's branch and open the pull request, or update the existing one.
     # The id is reduced to [a-z0-9-] by parse_issue.py, so it is safe as a file name.
-    target.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n")
-    run("git", "config", "user.name", "github-actions[bot]")
-    run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    run("git", "checkout", "-B", branch)
-    run("git", "add", str(target))
-    run("git", "commit", "-m", f"Add {entry['id']}")
-    run("git", "push", "--force", "origin", branch)
+    content = json.dumps(entry, indent=2, ensure_ascii=False) + "\n"
+    commit = commit_file(branch, f"tools/{entry['id']}.json", content, f"Add {entry['id']}")
     if not open_pull_requests(branch):
         run("gh", "pr", "create", "--head", branch, "--title", f"Add listing requested in #{issue}",
             "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
-    run_checks(branch, head_commit())    # GitHub holds the checks of a pull request opened by a workflow
+    run_checks(branch, commit)    # GitHub holds the checks of a pull request opened by a workflow
     # Only now is it true that a pull request exists.
     comment(f"This request meets the {CRITERIA}. A pull request that adds the entry has been opened for a maintainer to merge.")
     run("gh", "issue", "edit", issue, "--add-label", "meets-criteria", "--remove-label", "needs-changes")

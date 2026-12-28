@@ -25,6 +25,7 @@ import os
 import pathlib
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -76,7 +77,18 @@ class CheckError(Exception):
 # --- Fetching -------------------------------------------------------------------------------
 
 def http(url, token=None, accept="text/html,application/json;q=0.9,*/*;q=0.8"):
-    """Return (status, body). Status 0 means no answer. Never raises."""
+    """Return (status, body). Status 0 means no answer. Never raises, and never waits longer than the limit."""
+    # The fetch runs in its own thread, because a server can also stall where the fetch itself
+    # cannot look at the clock: while sending its headers, or through a chain of redirects.
+    result = []
+    worker = threading.Thread(target=lambda: result.append(fetch(url, token, accept)), daemon=True)
+    worker.start()
+    worker.join(REQUEST_SECONDS + 5)
+    return result[0] if result else (0, b"")
+
+
+def fetch(url, token, accept):
+    """One address with up to three attempts, within REQUEST_SECONDS as far as the server lets it."""
     headers = {"User-Agent": "x402-tools-check", "Accept": accept}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -333,8 +345,10 @@ def check_repository(entry):
         branch = urllib.parse.quote(repo["default_branch"], safe="")
         file_path = urllib.parse.quote(evidence["path"], safe="/")
         status, content = http(f"https://raw.githubusercontent.com/{owner}/{name}/{branch}/{file_path}")
-        if status != 200 or evidence["pattern"] not in content.decode("utf-8", "replace"):
-            problems.append(("integration", "the cited file no longer contains the cited code"))
+        if status != 200:
+            problems.append(("integration", "the cited file could not be read; check that the path exists on the repository's default branch"))
+        elif evidence["pattern"] not in content.decode("utf-8", "replace"):
+            problems.append(("integration", "the cited file does not contain the cited text"))
     return problems
 
 

@@ -31,4 +31,4 @@ A row is removed when its tool no longer meets these criteria. A notice is first
 
 ## Changing the criteria
 
-A change to this file is a pull request approved by the maintainers of this repository. A stricter criterion applies to existing listings 30 days after it is merged; after that, the removal process above applies.
+A change to this file is a pull request approved by the x402 core team (`@x402-foundation/core`). A stricter criterion applies to existing listings 30 days after it is merged; after that, the removal process above applies.

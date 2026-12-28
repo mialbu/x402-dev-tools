@@ -1,0 +1,19 @@
+name: Sandbox removal test
+on:
+  workflow_dispatch:
+    inputs:
+      id: {required: true}
+      issue: {required: true}
+permissions: {actions: write, contents: write, issues: write, pull-requests: write}
+jobs:
+  removal:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ENTRY: ${{ inputs.id }}
+      ISSUE: ${{ inputs.issue }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: {fetch-depth: 0}
+      - run: |
+          cd scripts && python3 -c "import json,os,followup as f; e=os.environ['ENTRY']; f.open_removal(e, json.load(open(f'../tools/{e}.json')), {'number': int(os.environ['ISSUE'])})"

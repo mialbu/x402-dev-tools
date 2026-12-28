@@ -42,6 +42,14 @@ jobs:
       ISSUE_BODY: ${{ github.event.issue.body }}
       REQUESTER: ${{ github.event.issue.user.login }}
     steps:
+      # Shows whoever commented `/check` that it was seen. Failing to react does not stop the check.
+      - name: React to the comment
+        if: github.event_name == 'issue_comment'
+        continue-on-error: true
+        env:
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID/reactions" -f content=eyes --silent
+
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       # A request that is already listed, or that a maintainer closed, is not checked again.
