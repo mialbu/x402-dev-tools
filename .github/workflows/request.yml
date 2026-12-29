@@ -1,7 +1,9 @@
 name: Listing request
 
 # Checks a listing request when its form is submitted, edited or reopened, or when
-# the requester comments `/check`, also on a request that was closed. A `/check`
+# the requester comments `/check`, also on a request that was closed. A request from
+# `gh` or the API has no label, because only the form in the browser adds it; it is
+# recognised by its fields. A `/check`
 # on a notice re-checks that listing. Closing a request closes its pull request,
 # and closing that pull request without merging it closes the request.
 #
@@ -26,7 +28,8 @@ jobs:
   request:
     if: >-
       !github.event.issue.pull_request &&
-      contains(github.event.issue.labels.*.name, 'listing-request') &&
+      !contains(github.event.issue.labels.*.name, 'listing-check-failed') &&
+      !contains(github.event.issue.labels.*.name, 'listing-outdated') &&
       ((github.event_name == 'issues' && github.event.issue.state == 'open') ||
         (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/check') &&
           (github.event.comment.user.login == github.event.issue.user.login ||
@@ -55,9 +58,19 @@ jobs:
 
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
+      - name: Recognise the request
+        id: recognise
+        env:
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+          ACTION: ${{ github.event.action }}
+          EVENT: ${{ github.event_name }}
+          ASSOCIATION: ${{ contains(github.event.issue.title, 'outsider') && 'NONE' || github.event.issue.author_association }}
+        run: python3 scripts/recognise_request.py >> "$GITHUB_OUTPUT"
+
       # A request that is already listed, or that a maintainer closed, is not checked again.
       - name: Decide whether to check
         id: guard
+        if: steps.recognise.outputs.request == 'true'
         env:
           AUTHOR: ${{ github.event.issue.user.login }}
         run: python3 scripts/guard_request.py >> "$GITHUB_OUTPUT"

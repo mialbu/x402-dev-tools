@@ -11,9 +11,25 @@ The source of the third-party SDKs, extensions, utilities and facilitators liste
 
 Every tool passes the same criteria. There is no ranking between listed tools.
 
+### Requests with `gh` or the API
+
+The forms only work in the browser. Without one, open an issue whose text has the labels of the form's fields as headings and the answers below them, for example:
+
+```markdown
+### Name
+
+My tool
+
+### Table
+
+Utility
+```
+
+The fields are in [`tool.yml`](.github/ISSUE_TEMPLATE/tool.yml) and [`facilitator.yml`](.github/ISSUE_TEMPLATE/facilitator.yml); use every required one, and copy the text of a required checkbox as `- [x] …`. The workflow recognises the request and adds the label.
+
 ## If a listing stops meeting the criteria
 
-An issue in this repository names the failed criterion and mentions the requester and the contacts given in the request. A reminder follows before the removal is due, and after 30 days a pull request that removes the listing is opened.
+An issue in this repository names the failed criterion and mentions the requester and the contacts given in the request. A reminder follows before the removal is due, and after 14 days a pull request that removes the listing is opened.
 
 - If the cause is outside this repository, such as a dead link or a missing license, fix it there.
 - If the listing itself has to change, update it as described below.
