@@ -27,7 +27,7 @@ A facilitator may be closed source, paid, or require an API key.
 
 ## Removal
 
-A row is removed when its tool no longer meets these criteria. A notice is first posted on an issue in this repository, naming the criterion and mentioning the requester. If the tool does not meet the criteria again within 30 days, the row is removed. A listing that puts users at risk is removed immediately. A removed tool can be requested again.
+A row is removed when its tool no longer meets these criteria. A notice is first posted on an issue in this repository, naming the criterion and mentioning the requester. If the tool does not meet the criteria again within 14 days, the row is removed. A listing that puts users at risk is removed immediately. A removed tool can be requested again.
 
 ## Changing the criteria
 

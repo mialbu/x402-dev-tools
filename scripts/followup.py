@@ -5,7 +5,7 @@ Usage: followup.py REPORT_JSON
 
 For every listing that fails a criterion, an issue labelled `listing-check-failed`
 is opened as the notice. At the last scheduled run before the removal is due, a
-reminder is added. When the notice is older than GRACE_DAYS, the listing still
+reminder is added. When the notice is older than the days it names, the listing still
 fails and the reminder has been given, a pull request that removes the entry is
 opened. When the listing passes again, the notice is closed and a pending removal
 is withdrawn. A listing whose check could not be completed is left untouched.
@@ -16,15 +16,17 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import sys
 
 from gh import ROOT, close_pull_requests, commit_file, find_comment, mentions, open_issues, open_pull_requests, run, run_checks
 
-GRACE_DAYS = int(os.environ.get("GRACE_DAYS", "30"))
+GRACE_DAYS = int(os.environ.get("GRACE_DAYS", "14"))
 RUN_INTERVAL_DAYS = int(os.environ.get("RUN_INTERVAL_DAYS", "7"))
 LABEL = "listing-check-failed"
 TITLE = "Listing check failed: "
 REMINDER = "<!-- removal-reminder -->"
+DEADLINE = re.compile(r"not resolved within (\d+) days")
 RESOLVED = "The listing meets the criteria again."
 NOTIFY = os.environ.get("NOTIFY") == "true"
 
@@ -34,6 +36,12 @@ def act(description, *command):
     print(description)
     if NOTIFY:
         run(*command)
+
+
+def grace_days(notice):
+    """The days the notice itself gives, so changing GRACE_DAYS does not shorten a notice that is already out."""
+    promised = DEADLINE.search(notice.get("body") or "")
+    return int(promised.group(1)) if promised else GRACE_DAYS
 
 
 def notice_body(entry_id, entry, problems):
@@ -67,7 +75,7 @@ def open_removal(entry_id, entry, notice):
     title = f"chore: remove {entry_id}"
     commit = commit_file(branch, f"tools/{entry_id}.json", None, title)
     run("gh", "pr", "create", "--head", branch, "--title", title,
-        "--body", f"The listing has not met the criteria for {GRACE_DAYS} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}.")
+        "--body", f"The listing has not met the criteria for {grace_days(notice)} days.{' ' + people if people else ''}\n\nCloses #{notice['number']}.")
     run_checks(branch, commit)
 
 
@@ -96,14 +104,17 @@ def follow_up(entry_id, problems, notice, now):
 
     # Failing with a notice: nothing until the last run before the removal is due, then the
     # reminder, then at the following run the removal.
-    age = (now - datetime.datetime.fromisoformat(notice["created_at"].replace("Z", "+00:00"))).days
+    # Rounded, because a scheduled run can start hours late and the next one on time.
+    created = datetime.datetime.fromisoformat(notice["created_at"].replace("Z", "+00:00"))
+    age = round((now - created) / datetime.timedelta(days=1))
+    grace = grace_days(notice)
     reminded = find_comment(notice["number"], REMINDER) is not None
-    if age + RUN_INTERVAL_DAYS < GRACE_DAYS:
+    if age + RUN_INTERVAL_DAYS < grace:
         return
-    if not reminded and GRACE_DAYS > RUN_INTERVAL_DAYS:
+    if not reminded and grace > RUN_INTERVAL_DAYS:
         # Also covers a skipped run: nobody is removed without having been reminded first.
         remind(entry_id, entry, notice)
-    elif age >= GRACE_DAYS and not open_pull_requests(branch):
+    elif age >= grace and not open_pull_requests(branch):
         print(f"open removal for {entry_id}")
         if NOTIFY:
             open_removal(entry_id, entry, notice)

@@ -13,7 +13,7 @@ Every tool passes the same criteria. There is no ranking between listed tools.
 
 ## If a listing stops meeting the criteria
 
-An issue in this repository names the failed criterion and mentions the requester and the contacts given in the request. A reminder follows before the removal is due, and after 30 days a pull request that removes the listing is opened.
+An issue in this repository names the failed criterion and mentions the requester and the contacts given in the request. A reminder follows before the removal is due, and after 14 days a pull request that removes the listing is opened.
 
 - If the cause is outside this repository, such as a dead link or a missing license, fix it there.
 - If the listing itself has to change, update it as described below.
@@ -25,7 +25,7 @@ A maintainer declines a request by saying on its issue which criterion it does n
 
 ## Approving a listing
 
-Members of `@x402-foundation/dev-tools` and `@x402-foundation/core` approve the pull requests that add or change listings. Nobody approves a listing they requested or for a tool they work on; another member reviews it. A member who does may lose the permission to approve listings.
+Members of `@x402-foundation/community-tools` and `@x402-foundation/core` approve the pull requests that add or change listings. Nobody approves a listing they requested or for a tool they work on; another member reviews it. A member who does may lose the permission to approve listings.
 
 The workflow cannot judge everything. Before approving, take a short look at the pages the listing links to:
 
