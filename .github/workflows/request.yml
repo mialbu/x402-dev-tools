@@ -2,14 +2,14 @@ name: Listing request
 
 # Checks a listing request when its form is submitted, edited or reopened, or when
 # the requester comments `/check`, also on a request that was closed. A `/check`
-# on a notice re-checks that listing.
+# on a notice re-checks that listing. Closing a request closes its pull request.
 #
 # Issue and comment text is untrusted: it reaches the scripts only through
 # environment variables and files, never as part of a command.
 
 on:
   issues:
-    types: [opened, edited, reopened]
+    types: [opened, edited, reopened, closed]
   issue_comment:
     types: [created]
 
@@ -73,6 +73,25 @@ jobs:
       - name: Report the result
         if: steps.guard.outputs.proceed == 'true'
         run: python3 scripts/report_request.py "$RUNNER_TEMP/entry.json" "$RUNNER_TEMP/result.json"
+
+  closed:
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.action == 'closed' &&
+      contains(github.event.issue.labels.*.name, 'listing-request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The same group as the check, so a check that is still running cannot open a pull request afterwards.
+    concurrency:
+      group: request-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Close the pull request of the closed request
+        run: python3 scripts/close_request.py
 
   notice:
     if: >-

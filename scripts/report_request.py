@@ -11,7 +11,7 @@ import os
 import pathlib
 import sys
 
-from gh import close_pull_requests, commit_file, open_pull_requests, run, run_checks, upsert_comment
+from gh import close_pull_requests, commit_file, gh, open_pull_requests, run, run_checks, upsert_comment
 
 MARKER = "<!-- listing-check -->"
 CRITERIA = "[listing criteria](../blob/main/CRITERIA.md)"
@@ -68,13 +68,15 @@ def main(entry_file, result_file):
     commit = commit_file(branch, f"tools/{entry['id']}.json", content, title)
     opened = open_pull_requests(branch)
     if opened:    # an edit can change the name
-        run("gh", "pr", "edit", str(opened[0]), "--title", title)
+        pull = opened[0]
+        run("gh", "pr", "edit", str(pull), "--title", title)
     else:
-        run("gh", "pr", "create", "--head", branch, "--title", title,
-            "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
+        url = gh("pr", "create", "--head", branch, "--title", title,
+                 "--body", f"Adds the listing requested in #{issue}.\n\nCloses #{issue}.")
+        pull = url.strip().rsplit("/", 1)[1]
     run_checks(branch, commit)    # GitHub holds the checks of a pull request opened by a workflow
     # Only now is it true that a pull request exists.
-    comment(f"This request meets the {CRITERIA}. A pull request that adds the entry has been opened for a maintainer to merge.")
+    comment(f"This request meets the {CRITERIA}. #{pull} adds the entry and waits for a maintainer to approve it.")
     run("gh", "issue", "edit", issue, "--add-label", "meets-criteria", "--remove-label", "needs-changes")
 
 

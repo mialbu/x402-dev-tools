@@ -21,11 +21,23 @@ An issue in this repository names the failed criterion and mentions the requeste
 
 ## Declining a request
 
-A maintainer declines a request by closing its issue. A request closed by a maintainer is not checked again, and `/check` does not reopen it. It stays declined until a maintainer reopens it.
+A maintainer declines a request by saying on its issue which criterion it does not meet and closing the issue. The workflow then closes the pull request. A request closed by a maintainer is not checked again, and `/check` does not reopen it. It stays declined until a maintainer reopens it.
 
 ## Approving a listing
 
 Members of `@x402-foundation/dev-tools` and `@x402-foundation/core` approve the pull requests that add or change listings. Nobody approves a listing they requested or for a tool they work on; another member reviews it. A member who does may lose the permission to approve listings.
+
+The workflow cannot judge everything. Before approving, take a short look at the pages the listing links to:
+
+- It works with x402 and does not only mention it.
+- A tool does its job without a closed service of its vendor.
+- Nothing is obviously deceptive, such as asking for a private key or claiming to belong to a project it does not belong to.
+- The requester's relation to the project is plausible.
+- The name, the description and the table are right.
+
+This is not a code review. If you notice a security problem anyway, tell the owner in private, not in the request.
+
+To approve a request, approve and merge its pull request; that closes the request. To decline it, close the request, not the pull request.
 
 ## Updating or removing a listing
 
