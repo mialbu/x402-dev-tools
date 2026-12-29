@@ -1,0 +1,24 @@
+{
+  "id": "sandbox-test-tool",
+  "name": "Sandbox test tool",
+  "table": "utilities",
+  "url": "https://docs.x402.org",
+  "description": "Test request to check the listing workflow again",
+  "languages": [
+    "TypeScript"
+  ],
+  "repository": "https://github.com/x402-foundation/x402",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/x402-foundation/x402"
+    }
+  ],
+  "evidence": {
+    "path": "typescript/packages/http/fetch/src/index.ts",
+    "pattern": "wrapFetchWithPayment"
+  },
+  "depends_on_vendor_service": false,
+  "request": "https://github.com/mialbu/x402-dev-tools/issues/52",
+  "requested_by": "mialbu"
+}
