@@ -13,7 +13,7 @@ Every tool passes the same criteria. There is no ranking between listed tools.
 
 ## If a listing stops meeting the criteria
 
-An issue in this repository names the failed criterion and mentions the requester and the contacts given in the request. A reminder follows before the removal is due, and after 14 days a pull request that removes the listing is opened.
+An issue in this repository names the failed criterion and mentions the requester and the contacts given in the request. A reminder follows before the removal is due, and after 30 days a pull request that removes the listing is opened.
 
 - If the cause is outside this repository, such as a dead link or a missing license, fix it there.
 - If the listing itself has to change, update it as described below.
@@ -37,7 +37,7 @@ The workflow cannot judge everything. Before approving, take a short look at the
 
 This is not a code review. If you notice a security problem anyway, tell the owner in private, not in the request.
 
-To approve a request, approve and merge its pull request; that closes the request. To decline it, close the request, not the pull request.
+To approve a request, approve and merge its pull request; that closes the request. To decline it, say why on the request and close it. Closing the pull request without merging it also closes the request, but then the requester has to look for the reason.
 
 ## Updating or removing a listing
 

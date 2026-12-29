@@ -2,7 +2,8 @@ name: Listing request
 
 # Checks a listing request when its form is submitted, edited or reopened, or when
 # the requester comments `/check`, also on a request that was closed. A `/check`
-# on a notice re-checks that listing. Closing a request closes its pull request.
+# on a notice re-checks that listing. Closing a request closes its pull request,
+# and closing that pull request without merging it closes the request.
 #
 # Issue and comment text is untrusted: it reaches the scripts only through
 # environment variables and files, never as part of a command.
@@ -12,6 +13,8 @@ on:
     types: [opened, edited, reopened, closed]
   issue_comment:
     types: [created]
+  pull_request:
+    types: [closed]
 
 permissions:
   actions: write
@@ -92,6 +95,26 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Close the pull request of the closed request
         run: python3 scripts/close_request.py
+
+  declined:
+    # Only for the branches of this repository's workflows, never for a fork.
+    if: >-
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'listing/request-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PULL_NUMBER: ${{ github.event.pull_request.number }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Close the request of the closed pull request
+        run: python3 scripts/decline_request.py
 
   notice:
     if: >-

@@ -9,6 +9,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAINTAINERS = ("OWNER", "MEMBER", "COLLABORATOR")
 # Only comments written by this account count as the workflows' own state.
 BOT = os.environ.get("BOT_LOGIN", "github-actions[bot]")
+# Marks the workflows' comment on a request that a maintainer declined by closing its pull request.
+DECLINED_ON_PULL = "<!-- declined-on-pull-request -->"
 
 
 def gh(*args):
@@ -148,10 +150,18 @@ def is_declined(events, author):
 
 
 def declined_by_maintainer(issue, author):
-    """Read the issue's history from GitHub and apply `is_declined`."""
-    lines = gh("api", "--paginate", f"repos/{repo()}/issues/{issue}/events?per_page=100", "--jq",
-               '.[] | select(.event == "closed" or .event == "reopened") | [.event, .actor.login // ""] | @tsv').splitlines()
-    return is_declined([tuple(line.split("\t")) for line in lines if line], author)
+    """Read the issue's history from GitHub and apply `is_declined`.
+
+    When a maintainer closes the pull request instead, the workflows close the issue. Their
+    comment about it counts as the maintainer's close.
+    """
+    history = [(event["created_at"], event["event"], (event["actor"] or {}).get("login", ""))
+               for event in paged(f"repos/{repo()}/issues/{issue}/events?per_page=100")
+               if event["event"] in ("closed", "reopened")]
+    history += [(comment["created_at"], "closed", "a maintainer")
+                for comment in paged(f"repos/{repo()}/issues/{issue}/comments?per_page=100")
+                if comment["user"]["login"] == BOT and DECLINED_ON_PULL in comment["body"]]
+    return is_declined([(event, actor) for _, event, actor in sorted(history)], author)
 
 
 def mentions(entry):
